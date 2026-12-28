@@ -43,7 +43,7 @@ function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1;let moved=0;for(
 function free(){if(!hit(P.x,P.z))return;for(let r=.4;r<12;r+=.4)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hit(x,z)){P.x=x;P.z=z;return}}}
 
 /* ---------- điều khiển ---------- */
-let lift=0,yaw=0,pitch=.56,zoom=1,playing=false,rain=0,rainT=0,rainNext=90+Math.random()*120,t=0;
+let lift=0,liftX=0,yaw=0,pitch=.56,zoom=1,playing=false,rain=0,rainT=0,rainNext=90+Math.random()*120,t=0;
 const keys=new Set(),typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 const DIR={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(!playing||UI.busy()||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;if(DIR[e.code]){keys.add(e.code);P.goal=null;e.preventDefault()}
@@ -122,13 +122,14 @@ function frame(dt){t+=dt;
   R.render(sc,cam)}
 function camera(dt){
   const intro=!playing||trying,sm=cam.aspect<.8,D0=intro?(sm?6.6:5.4):13*zoom*(P.riding?1.15:1),e=intro?.16:pitch,ya=intro?0:yaw;
-  const k=1-Math.exp(-dt*(intro?4:9));look.x+=(P.x-look.x)*k;look.z+=(P.z-look.z)*k;look.y+=((intro?(sm?.35:.85):1.2)-look.y)*k;
+  const k=1-Math.exp(-dt*(intro?4:9));look.x+=(P.x-look.x)*k;look.z+=(P.z-look.z)*k;look.y+=((intro?.85:1.2)-look.y)*k;
   const dx=Math.sin(ya)*Math.cos(e),dy=Math.sin(e),dz=Math.cos(ya)*Math.cos(e);let free=D0;
   // nhà che thì kéo camera lại gần
   const bs=W.cutaway?[]:W.boxes.filter(b=>b.h>1.5&&near(b,look.x+dx*D0/2,look.z+dz*D0/2,D0/2+1));
   for(let d=1.5;d<D0&&free==D0;d+=.3){const x=look.x+dx*d,y=look.y+dy*d,z=look.z+dz*d;for(const b of bs)if(y<b.h+.3&&near(b,x,z,.25)){free=Math.max(2.6,d-.4);break}}
   dist+=(free-dist)*(1-Math.exp(-dt*(free<dist?14:3)));
-  {const u=playing&&sm&&UI.busy()?.2:0;lift+=(u-lift)*Math.min(1,dt*6);if(lift>.002){const w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,0,h*lift,w,h)}else if(cam.view)cam.clearViewOffset()}
+  {const i=UI.inset(),q=Math.min(1,dt*7);liftX+=(i.right/2-liftX)*q;lift+=(i.bottom/2-lift)*q;
+    if(lift>.5||liftX>.5){const w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,liftX,lift,w,h)}else if(cam.view)cam.clearViewOffset()}
   cam.position.set(look.x+dx*dist,look.y+dy*dist,look.z+dz*dist);cam.lookAt(look)}
 
 /* ---------- vào game ---------- */
