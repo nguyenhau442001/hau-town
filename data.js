@@ -6,14 +6,17 @@ const DATA={};
 
 /* ---------- nhân vật ---------- */
 DATA.npcs={
-  baHai:{name:'Bà Hai',role:'Chủ nhà trọ',x:-34,z:21,ry:0,area:'hem',look:{k:1,tor:'#8d5a97',up:'#8d5a97',fo:0,col:'#a673b0',pants:'#2f2a3a',hair:'#b9b4bd',hs:'bun',skin:'#f3cba9',act:'fold'}},
-  chuTu:{name:'Chú Tư',role:'Cơm tấm đầu hẻm',x:-15,z:22,ry:0,area:'hem',look:{k:1,tor:'#f4f1e8',up:'#f4f1e8',fo:0,col:'#f4f1e8',pants:'#3f5f8a',hair:'#4a4650',hs:'short',skin:'#e9b88f',hat:'cap',hatc:'#d6453d'}},
-  beNa:{name:'Bé Na',role:'Trùm ve chai nhí',x:-30,z:31,ry:.3,area:'hem',scale:.72,look:{k:1,tor:'#ffd23f',up:'#ffd23f',fo:0,col:'#ff8f5a',pants:'#3b7bff',hair:'#2f2932',hs:'bun',skin:'#f0c39b',act:'wave'}},
-  coDieu:{name:'Cô Diệu',role:'Sạp quần áo',x:-36,z:-18,ry:0,area:'cho',look:{k:2,tor:'#e0457b',up:'#e0457b',fo:'#e0457b',col:'#ffd9e6',pants:'#f4efe4',hair:'#5a3428',hs:'long',skin:'#ffdcc2'}},
-  anhTai:{name:'Anh Tài',role:'Thợ sửa xe',x:14,z:-6.8,ry:0,area:'bay',look:{k:1,tor:'#39536e',up:'#39536e',fo:0,col:'#39536e',pants:'#2b2c36',hair:'#26222b',hs:'short',skin:'#d9a57c',act:'fold'}},
-  anhPhat:{name:'Anh Phát',role:'Xe ôm ngã tư',x:7,z:-7,ry:0,area:'bay',look:{k:0,tor:'#f4f1e8',up:'#2f8f6b',fo:'#2f8f6b',col:'#f4f1e8',pants:'#4a4038',hair:'#2f2932',hs:'short',skin:'#d9a57c',hat:'helmet',hatc:'#ffb01f'}},
-  coBa:{name:'Cô Ba',role:'Quán cà phê',x:14,z:6.8,ry:2.4,area:'bay',look:{k:2,tor:'#f7e7c6',up:'#f7e7c6',fo:'#f7e7c6',col:'#fff8ea',pants:'#6b4a35',hair:'#4a3028',hs:'bun',skin:'#f3cba9',gl:1}},
-  chuBayCa:{name:'Chú Bảy',role:'Sạp cá, vựa ve chai',x:-24,z:-18,ry:0,area:'cho',look:{k:1,tor:'#5aa845',up:'#5aa845',fo:0,col:'#5aa845',pants:'#3a4152',hair:'#6d6870',hs:'short',skin:'#d9a57c',hat:'la',hatc:'#efdcab'}}
+  baHai:{name:'Bà Hai',role:'Chủ nhà trọ',area:'hem',look:{k:1,tor:'#8d5a97',up:'#8d5a97',fo:0,col:'#a673b0',pants:'#2f2a3a',hair:'#b9b4bd',hs:'bun',skin:'#f3cba9',act:'fold'}},
+  chuTu:{name:'Chú Tư',role:'Cơm tấm đầu hẻm',area:'hem',look:{k:1,tor:'#f4f1e8',up:'#f4f1e8',fo:0,col:'#f4f1e8',pants:'#3f5f8a',hair:'#4a4650',hs:'short',skin:'#e9b88f',hat:'cap',hatc:'#d6453d'}},
+  beNa:{name:'Bé Na',role:'Trùm ve chai nhí',area:'hem',scale:.72,look:{k:1,tor:'#ffd23f',up:'#ffd23f',fo:0,col:'#ff8f5a',pants:'#3b7bff',hair:'#2f2932',hs:'bun',skin:'#f0c39b',act:'wave'}},
+  coDieu:{name:'Cô Diệu',role:'Sạp quần áo',area:'cho',look:{k:2,tor:'#e0457b',up:'#e0457b',fo:'#e0457b',col:'#ffd9e6',pants:'#f4efe4',hair:'#5a3428',hs:'long',skin:'#ffdcc2'}},
+  anhTai:{name:'Anh Tài',role:'Thợ sửa xe',area:'bay',look:{k:1,tor:'#39536e',up:'#39536e',fo:0,col:'#39536e',pants:'#2b2c36',hair:'#26222b',hs:'short',skin:'#d9a57c',act:'fold'}},
+  anhPhat:{name:'Anh Phát',role:'Xe ôm ngã tư',area:'bay',look:{k:0,tor:'#f4f1e8',up:'#2f8f6b',fo:'#2f8f6b',col:'#f4f1e8',pants:'#4a4038',hair:'#2f2932',hs:'short',skin:'#d9a57c',hat:'helmet',hatc:'#ffb01f'}},
+  coBa:{name:'Cô Ba',role:'Quán cà phê',area:'bay',look:{k:2,tor:'#f7e7c6',up:'#f7e7c6',fo:'#f7e7c6',col:'#fff8ea',pants:'#6b4a35',hair:'#4a3028',hs:'bun',skin:'#f3cba9',gl:1}},
+  chuBayCa:{name:'Chú Bảy',role:'Sạp cá, vựa ve chai',area:'cho',look:{k:1,tor:'#5aa845',up:'#5aa845',fo:0,col:'#5aa845',pants:'#3a4152',hair:'#6d6870',hs:'short',skin:'#d9a57c',hat:'la',hatc:'#efdcab'}},
+  anhLam:{name:'Anh Lâm',role:'Cảnh sát giao thông',area:'cv',look:{k:1,tor:'#d8b25a',up:'#d8b25a',fo:0,col:'#d8b25a',pants:'#c9a24c',hair:'#26222b',hs:'short',skin:'#e0ad84',hat:'helmet',hatc:'#ffffff'}},
+  chiVy:{name:'Chị Vy',role:'Đội đá cầu công viên',area:'cv',look:{k:1,tor:'#19b8a6',up:'#19b8a6',fo:0,col:'#ffffff',pants:'#23345c',hair:'#4a3028',hs:'long',skin:'#f3cba9'}},
+  cuSau:{name:'Cụ Sáu',role:'Cao thủ chạy bộ và cờ tướng',area:'cv',look:{k:2,tor:'#ffffff',up:'#ffffff',fo:'#ffffff',col:'#ffffff',pants:'#f4efe4',hair:'#dcd6c8',hs:'short',skin:'#e0ad84',act:'fold'}}
 };
 
 /* ---------- tạo nhân vật ---------- */
@@ -47,9 +50,10 @@ DATA.clothes=[
   {id:'khoac_do',name:'Khoác đỏ phố đêm',slot:'ao',price:380,need:5,look:{k:0,tor:'#23242e',up:'#c93a3a',fo:'#c93a3a',col:'#23242e',pants:'#23242e'},stat:{duyen:1,lanhLoi:2},desc:'Đèn xe rọi vô là lên hình.'},
   {id:'do_via',name:'Đồ vía đi đám cưới',slot:'ao',price:560,need:7,look:{k:0,tor:'#fbfbfa',up:'#1f2f57',fo:'#1f2f57',col:'#fbfbfa',pants:'#1f2f57'},stat:{duyen:3,lanhLoi:1},desc:'Bảo đảm được xếp ngồi bàn gần sân khấu.'},
   {id:'non_la',name:'Nón lá',slot:'non',price:45,look:{hat:'la',hatc:'#efdcab'},stat:{theLuc:1},desc:'Che nắng, che mưa, quạt luôn cũng được.'},
+  {id:'mu_cu',name:'Mũ bảo hiểm cũ',slot:'non',price:35,look:{hat:'helmet',hatc:'#8b98a6'},stat:{},helmet:1,desc:'Có là tự đội khi lên xe, khỏi lo bị phạt.'},
   {id:'non_ket_den',name:'Nón kết đen',slot:'non',price:85,look:{hat:'cap',hatc:'#23242e'},stat:{lanhLoi:1},desc:'Cứu tinh của những sáng chưa gội đầu.'},
   {id:'non_ket_do',name:'Nón kết đỏ',slot:'non',price:95,need:2,look:{hat:'cap',hatc:'#d6453d'},stat:{duyen:1},desc:'Chú Tư cũng có một cái y chang.'},
-  {id:'non_bao_hiem',name:'Mũ bảo hiểm xịn',slot:'non',price:150,look:{hat:'helmet',hatc:'#f7f9fc'},stat:{},safe:1,desc:'Va quẹt chỉ mất một nửa.'},
+  {id:'non_bao_hiem',name:'Mũ bảo hiểm xịn',slot:'non',price:150,look:{hat:'helmet',hatc:'#f7f9fc'},stat:{},safe:1,helmet:1,desc:'Có là tự đội khi lên xe. Va quẹt chỉ mất một nửa.'},
   {id:'kinh_nua_gong',name:'Kính nửa gọng',slot:'kinh',price:110,look:{gl:1},stat:{lanhLoi:1},desc:'Nhìn số nhà từ đầu hẻm.'},
   {id:'kinh_ap_trong',name:'Kính áp tròng',slot:'kinh',price:130,need:2,look:{gl:0},stat:{duyen:1},desc:'Có đeo mà không ai biết.'},
   {id:'toc_hat_de',name:'Nhuộm hạt dẻ, rẽ ngôi',slot:'toc',price:120,look:{hs:'',hair:'#7a4b32'},stat:{duyen:1},desc:'Cô Diệu quen tiệm nên có luôn thợ tại sạp.'},
@@ -143,7 +147,13 @@ DATA.quests=[
   {id:'s_muoi',main:false,title:'Cà phê muối, bản thử số 7',text:'Cô Ba cần một cái lưỡi trung thực. Hoặc một cái miệng ngọt.',npc:'coBa',after:1,ask:'Ly gì mà cô Ba nhìn căng thẳng vậy?',intro:'Cà phê muối bản số 7. Sáu bản trước… thôi đừng nhắc. Con đem cho thằng Phát uống thử, coi mặt nó rồi về kể cô nghe.',reward:{xp:50},steps:[
     T('anhPhat','s_muoi1','Mời anh Phát uống thử'),T('coBa','s_muoi2','Kể lại cho cô Ba')]},
   {id:'s_cole',main:false,title:'Cây cờ lê 14',text:'Anh Tài mất cây cờ lê gia truyền, đời ông nội mua lộn size.',npc:'anhTai',after:3,ask:'Anh Tài kiếm gì dưới gầm xe vậy?',intro:'Cây cờ lê 14 của ông nội anh! Bữa chú Bảy mượn sửa cái cân, giờ hỏi thì chú giả bộ nghe điện thoại. Em ra chợ hỏi giùm anh.',reward:{xp:60},steps:[
-    T('chuBayCa','s_cole1','Hỏi chú Bảy về cây cờ lê'),T('anhTai','s_cole2','Đem cờ lê về cho anh Tài')]}
+    T('chuBayCa','s_cole1','Hỏi chú Bảy về cây cờ lê'),T('anhTai','s_cole2','Đem cờ lê về cho anh Tài')]},
+  {id:'s_luat',main:false,title:'Mười hai điểm trên tấm bằng',text:'Bằng lái có 12 điểm. Giữ được nó cũng là một nghề.',npc:'anhLam',after:0,ask:'Dạ anh, khu này bắt gắt lắm hả?',intro:'Gắt chớ. Công viên đông ông bà già với con nít, chạy ẩu là có chuyện. Bằng lái em có 12 điểm, sai là trừ. Trả lời anh ba câu, rồi chạy cho đàng hoàng ba đơn coi.',reward:{money:40,xp:60},steps:[
+    {type:'quiz',n:1,npc:'anhLam',text:'Trả lời 3 câu hỏi luật của anh Lâm'},{type:'clean',n:3,npc:'chuTu',text:'Giao 3 đơn liền không bị phạt'},T('anhLam','s_luat','Báo lại anh Lâm')]},
+  {id:'s_cau',main:false,title:'Trái cầu không chạm đất',text:'Đội đá cầu của chị Vy thiếu một chân.',npc:'chiVy',after:0,ask:'Đội mình còn thiếu người hông chị?',intro:'Thiếu dữ luôn! Thằng kia mới đá trúng cái bánh kem sinh nhật người ta nên nghỉ rồi. Em tâng với chị tám cái liền không rớt là vô đội.',reward:{xp:60},steps:[
+    {type:'kick',n:1,npc:'chiVy',text:'Đá cầu với chị Vy được 8 cái liền'},T('chiVy','s_cau','Nói chuyện với chị Vy')]},
+  {id:'s_ho',main:false,title:'Một vòng hồ của cụ Sáu',text:'Cụ Sáu chạy vòng hồ này từ hồi hồ chưa có nước.',npc:'cuSau',after:0,ask:'Cụ chạy bộ mỗi ngày hả cụ?',intro:'Bảy mươi tám tuổi, sáng nào cũng một vòng hồ. Thanh niên bây giờ chạy xe thì lẹ, chạy bộ thì thở như cái ống bơm. Con chạy thử một vòng coi, cụ bấm giờ.',reward:{xp:60},steps:[
+    {type:'run',n:1,npc:'cuSau',text:'Chạy một vòng hồ kịp giờ'},T('cuSau','s_ho','Nghe cụ Sáu nhận xét')]}
 ];
 
 /* ---------- cảnh thoại ---------- */
@@ -229,6 +239,18 @@ DATA.scenes={
   s_cole2:{npc:'anhTai',text:'Trời ơi cây 14! Sao nó có mùi cá lóc vậy? Kệ, ông nội về là mừng rồi. Em muốn gì anh đền ơn?',choices:[
     {label:'Anh cho em ít tiền công',hint:'Nhận 60k',fx:{money:60,aff:{anhTai:5}},ok:'Sáu chục, ông nội duyệt rồi.'},
     {label:'Mai mốt anh bớt tiền sửa xe là được',hint:'Đồ xe rẻ hơn 10%',fx:{aff:{anhTai:10},flag:'giamXe'},ok:'Chốt! Khách ruột, bớt mười phần trăm. Đừng nói ai nghen.'}]},
+  s_luat:{npc:'anhLam',text:'Ba đơn, không một lỗi. Anh đứng đây mười năm, đếm trên đầu ngón tay. Nói thiệt, em chạy xe vì sợ phạt hay vì cái gì?',choices:[
+    {label:'Dạ vì có người đợi em về ăn cơm',hint:'Trả lời thật lòng',fx:{aff:{anhLam:14,baHai:5},xp:20},ok:'…Ừ. Câu đó anh sẽ đem kể cho mấy đứa mới ra trường. Đi cẩn thận nghen em.'},
+    {label:'Dạ vì phạt mắc quá anh ơi',fx:{aff:{anhLam:6},money:20},ok:'Ha ha! Thiệt thà cũng là một đức tính. Nè, tiền gửi xe hôm bữa dân phòng thu dư của em.'},
+    {label:'Để em chỉ lại cho mấy anh em chạy đơn',check:{stat:'duyen',need:5},fx:{aff:{anhLam:12,anhPhat:6},points:1},ok:'Được vậy thì khu này khỏe. Anh Phát mà chịu nghe em là anh nể thiệt.',fail:'Anh Phát nghe xong hỏi lại "đèn vàng là chạy lẹ lên phải hông". Thôi, từ từ.',failFx:{aff:{anhLam:6}}}]},
+  s_cau:{npc:'chiVy',text:'Tám cái liền! Vô đội rồi đó. Cuối tuần đội mình đá với đội Phú Nhuận, tụi nó thách ai thua bao nước mía. Em tính sao?',choices:[
+    {label:'Em tập thêm với đội',hint:'Tốn 15 năng lượng, nhận 1 điểm chỉ số',tire:15,fx:{points:1,aff:{chiVy:10}},ok:'Chân em dẻo ra thấy rõ! Bên Phú Nhuận mà thấy là tụi nó xách nước mía qua trước.'},
+    {label:'Em bao nước mía cả đội trước cho khí thế',cost:50,fx:{aff:{chiVy:16},xp:30},ok:'Chơi đẹp! Cả đội hô tên em nè. Hô hơi lớn, mấy cụ đánh cờ quay lại nhìn rồi.'},
+    {label:'Mình đá cá nước mía với người coi đi chị',check:{stat:'lanhLoi',need:5},fx:{money:80,aff:{chiVy:6}},ok:'Bán được mười hai ly, chia em tám chục. Em sinh ra để làm bầu sô.',fail:'Đá thua, bao nguyên hàng ghế đá uống nước mía. Thôi vui là chính.',failFx:{money:-20,aff:{chiVy:8}}}]},
+  s_ho:{npc:'cuSau',text:'Được, chưa xỉu. Hồi xưa cụ chạy vòng này để quên chuyện buồn, riết rồi quên luôn chuyện buồn là chuyện gì. Con chạy để làm chi?',choices:[
+    {label:'Dạ để khỏe mà đi làm',fx:{energy:20,aff:{cuSau:8},xp:15},ok:'Phải. Mà nhớ khỏe để sống nữa nghen con. Uống miếng trà gừng đi.'},
+    {label:'Dạ để nghe cụ kể chuyện',hint:'Cụ Sáu rất vui',fx:{aff:{cuSau:16}},ok:'Trời, con cháu cụ còn không nói câu đó. Ngồi xuống, chuyện này hơi dài, từ hồi có xe thổ mộ lận.'},
+    {label:'Con đấu với cụ một ván cờ',check:{stat:'lanhLoi',need:6},fx:{points:1,aff:{cuSau:10}},ok:'…Chiếu tướng hả? Khoan, để cụ coi lại. Ba mươi năm rồi mới có đứa ăn được con xe của cụ.',fail:'Mười hai nước là hết cờ. Mai ra đây, cụ chỉ cho đường pháo đầu.',failFx:{aff:{cuSau:9}}}]},
   /* chuyện dọc đường */
   ev_vi:{title:'Cái bóp rơi',text:'Bên lề có cái bóp căng phồng. Bên trong có 120k, tấm hình gia đình và phiếu giữ xe chợ Tân Bình.',choices:[
     {label:'Đem ra bãi giữ xe trả',hint:'Tốn 5 năng lượng',tire:5,fx:{aff:{coDieu:6,chuBayCa:6},xp:20,money:20},ok:'Người mất đứng khóc ngay cổng chợ. Họ dúi cho bạn 20k, chú Bảy với cô Diệu đứng coi, gật gù.'},
@@ -247,6 +269,25 @@ DATA.scenes={
     {label:'Kể tiếp chuyện ma hôm qua cho Na',fx:{aff:{beNa:8,baHai:-2}},ok:'Na đòi nghe nữa. Bà Hai thì đòi bạn nín: "Tối bà không dám đi toilet!"'},
     {label:'Phụ bà Hai coi lại cầu dao',check:{stat:'lanhLoi',need:4},fx:{aff:{baHai:8},money:20},ok:'Hóa ra con mèo nằm lên cầu dao. Bà Hai trả công 20k, trừ con mèo một con cá.',fail:'Bạn coi một hồi, đèn sáng lên. Do điện lực mở lại. Bà Hai vẫn khen cho vui.',failFx:{aff:{baHai:3}}}]}
 };
+/* ---------- luật giao thông trong game: fine nghìn đồng, pts điểm bằng lái ---------- */
+DATA.law={
+  den:{name:'Vượt đèn đỏ',fine:60,pts:4,warn:'Đèn đỏ là dừng trước vạch. Lần đầu anh nhắc, lần sau lập biên bản.',say:'Đèn đỏ rành rành mà em vẫn chạy.'},
+  nguoc:{name:'Đi ngược chiều',fine:50,pts:3,warn:'Ở mình đi bên phải. Em đang đi thẳng vô mặt người ta đó. Lần đầu anh nhắc.',say:'Em đang chạy ngược chiều.'},
+  le:{name:'Chạy xe trên vỉa hè',fine:40,pts:2,warn:'Vỉa hè để người ta đi bộ. Chỉ được băng ngang để vô nhà. Lần đầu anh nhắc.',say:'Vỉa hè không phải đường tắt nghen em.'},
+  mu:{name:'Không đội mũ bảo hiểm',fine:40,pts:0,warn:'Mũ bảo hiểm đâu em? Sạp cô Diệu có mũ cũ 35k, mua về là tự đội khi lên xe. Lần đầu anh nhắc.',say:'Lại không đội mũ bảo hiểm.'},
+  cv:{name:'Chạy xe vào công viên',fine:50,pts:2,warn:'Cổng có biển cấm xe máy đó. Xuống xe đi bộ nghen. Lần đầu anh nhắc.',say:'Biển cấm xe to vậy mà em không thấy hả?'},
+  bang:{name:'Băng qua đường sai chỗ',fine:15,pts:0,warn:'Đi bộ cũng có luật. Qua đường thì kiếm vạch trắng mà đi. Lần đầu anh nhắc.',say:'Vạch qua đường ở kia mà em băng ngang đây.'}
+};
+DATA.quiz=[
+  ['Đèn vàng vừa bật, xe em chưa tới vạch dừng. Em làm gì?',['Dừng lại trước vạch','Tăng ga cho kịp','Bóp kèn rồi chạy'],'Đèn vàng là phải dừng trước vạch, trừ khi đã sát quá, dừng gấp sẽ nguy hiểm.'],
+  ['Xe máy đi bên nào của đường?',['Bên phải theo chiều đi của mình','Bên nào trống thì đi','Bên trái cho mát'],'Ở mình đi bên phải.'],
+  ['Đội mũ bảo hiểm sao cho đúng?',['Cài quai chắc chắn','Đội cho có, khỏi cài','Treo ở xe là được'],'Không cài quai thì té là mũ bay trước.'],
+  ['Có người đang qua đường trên vạch trắng. Em làm gì?',['Giảm tốc, nhường đường','Bóp kèn cho họ đứng lại','Lách qua thiệt lẹ'],'Người đi bộ trên vạch được nhường.'],
+  ['Khi nào xe máy được lên vỉa hè?',['Băng ngang để vô nhà, cơ quan','Khi kẹt xe','Khi trời mưa'],'Kẹt xe không phải lý do để leo lề.'],
+  ['Bằng lái xe có mấy điểm?',['12 điểm','10 điểm','Bao nhiêu tùy mặt'],'12 điểm. Sai nặng trừ nhiều.'],
+  ['Uống một lon bia rồi thì lái xe được không?',['Không, dù chỉ một lon','Được nếu thấy tỉnh','Được nếu chạy chậm'],'Có nồng độ cồn là không lái.'],
+  ['Đang chạy xe máy mà có điện thoại. Em làm gì?',['Tấp vô lề an toàn rồi nghe','Kẹp điện thoại vô mũ','Vừa chạy vừa nghe chút xíu'],'Dùng tay cầm điện thoại khi chạy xe là bị phạt.']
+];
 DATA.events=[
   {id:'ev_vi',on:'job',min:3},{id:'ev_veso',on:'job',min:4},{id:'ev_bom',on:'job',min:5},
   {id:'ev_ngap',on:'job',min:2,rain:true},{id:'ev_cupdien',on:'sleep',min:4}
@@ -255,6 +296,9 @@ DATA.events=[
 /* ---------- câu chào: when gồm time (sang,trua,chieu,toi), rain, rush, affMin, affMax, debt, qMin, flag ---------- */
 const L=(t,when)=>({t,when:when||{}});
 DATA.lines={
+  anhLam:[L('Đi đường nhớ nhìn đèn, đừng nhìn điện thoại.'),L('Anh đứng đây không phải để phạt. Mà sai thì anh phạt.'),L('Xe máy dừng ngoài cổng nghen em. Trong công viên có con nít.'),L('Sáng sớm ai cũng vội. Vội mà tới nơi mới tính.',{time:'sang'}),L('Tối đường vắng càng phải đi chậm. Đường vắng chớ không phải đường đua.',{time:'toi'}),L('Mưa trơn lắm. Giảm ga, giữ khoảng cách.',{rain:true}),L('Giờ này kẹt. Ai leo lề là anh thấy hết đó.',{rush:true}),L('Em chạy đàng hoàng, anh nhớ mặt. Nhớ theo nghĩa tốt.',{affMin:30})],
+  chiVy:[L('Đá cầu là phải thả lỏng. Lỏng cái chân thôi, đừng lỏng con mắt.'),L('Trái cầu này ba cọng lông gà, một trời kỷ niệm.'),L('Sáng sớm gió nhẹ, đá đã nhất luôn!',{time:'sang'}),L('Trưa nắng đá một trái bằng tập gym một tháng.',{time:'trua'}),L('Đèn công viên sáng rồi, làm thêm hiệp nữa hông?',{time:'toi'}),L('Mưa thì trái cầu nặng như trái mít. Chờ tạnh đi em.',{rain:true}),L('Đội trưởng tương lai tới rồi nè!',{affMin:30})],
+  cuSau:[L('Đi một ngày đàng, về vẫn phải rửa chén.'),L('Ông kia đánh cờ ăn gian. Mà cụ cũng vậy nên huề.'),L('Trời mát, chạy một vòng cho máu nó lưu thông.',{time:'sang'}),L('Nắng vầy ngồi gốc cây là khôn nhất.',{time:'trua'}),L('Tối cụ ngủ sớm. Chín giờ là cụ tắt máy.',{time:'toi'}),L('Mưa công viên đẹp lắm. Già rồi mới có thì giờ ngắm.',{rain:true}),L('Con lại ra hả? Ngồi đây, để cụ kể tiếp cái khúc xe thổ mộ.',{affMin:30})],
   baHai:[L('Đi đâu đó? Nhớ khóa cửa. Hẻm này không có trộm mà có mèo.'),L('Bà mới lau cái sân. Con đi nhón chân giùm bà.'),L('Dậy sớm dữ ta. Người ta dậy sớm người ta giàu, con dậy sớm con ráng.',{time:'sang'}),L('Trưa nắng vậy mà chạy ngoài đường hả? Vô uống miếng nước đi con.',{time:'trua'}),L('Khuya rồi con. Tivi nhà bà chiếu tới tập cuối, bà không rảnh nói chuyện lâu đâu.',{time:'toi'}),L('Mưa rồi! Đồ ai phơi ngoài sân kìa? Của con đó!',{rain:true}),L('Bà không hối. Bà chỉ đứng đây, cầm cuốn sổ, nhìn con thôi.',{debt:true}),L('Con nhớ hôm nay thứ mấy hông? Bà thì nhớ con thiếu {no}.',{debt:true}),L('Nói thiệt, bà chưa ưa con lắm. Ráng lên.',{affMax:9}),L('Nồi canh chua còn trên bếp đó, đói thì vô múc, đừng khách sáo.',{affMin:45}),L('Có con trong hẻm bà ngủ ngon hơn. Đừng kể ai nghe bà nói vậy.',{affMin:70}),L('Mái mới, mưa rớt nghe êm ru. Bà thích ngồi nghe.',{qMin:5,rain:true})],
   chuTu:[L('Sườn nướng phải nghe tiếng xèo. Không xèo là sườn buồn.'),L('Ăn chưa? Câu này chú hỏi thiệt chớ không phải chào.'),L('Sáng sớm khách đông như hội. Con đứng né qua bên kẻo dính nước mắm.',{time:'sang'}),L('Trưa rồi, đơn nhiều lắm, chạy hông?',{time:'trua'}),L('Tối bán tới hết sườn thì nghỉ. Hết sườn chớ không hết chuyện.',{time:'toi'}),L('Mưa vầy ai cũng làm biếng nấu. Đơn nổ rần rần, tiền công cao hơn đó.',{rain:true}),L('Giờ này kẹt xe lắm. Chạy hẻm, đừng chạy đường lớn.',{rush:true}),L('Thấy bà Hai cầm cuốn sổ đi tới đi lui. Con lo mà trả bả đi.',{debt:true}),L('Con cầm miếng trứng này ăn đi, chú lỡ tay chiên dư. Lỡ hoài.',{affMin:50}),L('Chú tính để công thức mỡ hành lại cho con. Mà thôi, từ từ.',{affMin:75})],
   beNa:[L('Suỵt! Em đang theo dõi con mèo. Nó giấu lon ở đâu đó.'),L('Sếp ơi, hôm nay giá nhôm lên á. Em đọc trên miếng báo gói xôi.'),L('Em học buổi chiều. Buổi sáng em làm giám đốc.',{time:'sang'}),L('Tối rồi mà em chưa buồn ngủ. Sếp có chuyện ma hông?',{time:'toi'}),L('Mưa là lon nó tự trôi tới. Khỏi đi kiếm luôn!',{rain:true}),L('Bà Hai kêu em đếm coi sếp thiếu nhiêu. Em đếm hết hai bàn tay rồi.',{debt:true}),L('Em chưa tin sếp lắm đâu nha. Em đang quan sát.',{affMax:5}),L('Em vẽ hình sếp nè! Cái này là xe, còn cái này là… cũng là xe.',{affMin:40}),L('Mai mốt lớn em cũng muốn làm thổ địa như sếp.',{qMin:5})],
