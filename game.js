@@ -128,6 +128,16 @@ function patrol(dt,sp){
   if(hold('le',q.sidewalk&&!q.junction&&sp>4&&Math.abs(al)>.75,1.6))return;
   hold('mu',!RPG.xe().car&&!RPG.hasHelmet()&&on&&sp>1&&COPS.some(c=>Math.hypot(c.x-x,c.z-z)<13),.4,70)}
 
+/* ---------- đèn xanh mà đứng lì: người phía sau bóp kèn, càm ràm ---------- */
+const say=(()=>{const c=document.createElement('canvas');c.width=640;c.height=150;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,depthWrite:false}));s.scale.set(4.4,1.03,1);s.visible=false;s.renderOrder=9;sc.add(s);let v=null,left=0;
+  return{at(o,t){v=o;left=1.9;const q=c.getContext('2d');q.clearRect(0,0,640,150);q.font='800 50px "Baloo 2",system-ui,sans-serif';const w=Math.min(620,q.measureText(t).width+60);q.fillStyle='#ffffff';q.strokeStyle='#121d45';q.lineWidth=8;q.beginPath();q.roundRect(320-w/2,8,w,96,30);q.fill();q.stroke();q.beginPath();q.moveTo(300,100);q.lineTo(320,140);q.lineTo(344,100);q.fill();q.fillStyle='#c81e2b';q.textAlign='center';q.textBaseline='middle';q.fillText(t,320,60,580);tx.needsUpdate=true},
+    step(dt){if((left-=dt)<=0||!v||!v.on){s.visible=false;return}s.visible=true;s.position.set(v.x,(v.ty==4?2.5:2.7)+(still?0:.06*Math.sin(t*18)*(left>1.4)),v.z)}}})();
+const wait={t:0,n:0};
+function honk(dt,sp){say.step(dt);const w=wait;if(!P.riding||sp>.7||UI.busy()){if(sp>.7||!P.riding)w.t=w.n=0;return}
+  const fx=Math.sin(P.ry),fz=Math.cos(P.ry),l=W.light(P.x,P.z,fx,fz);if(!l||l.s!='g'||l.dist>16){w.t=0;return}
+  if((w.t+=dt)<(w.n?2.1:1.4))return;let b=null,m=11;for(const v of W.traffic.near){if(!v.on)continue;const dx=v.x-P.x,dz=v.z-P.z,f=-(dx*fx+dz*fz),s=Math.abs(dx*fz-dz*fx);if(f>.5&&f<m&&s<3.2&&v.tx*fx+v.tz*fz>.6){m=f;b=v}}
+  if(!b)return;w.t=0;const L=DATA.honk[Math.min(2,Math.floor(w.n/2))];say.at(b,L[Math.floor(Math.random()*L.length)]);UI.sfx('honk');if(++w.n==5)UI.toast('Cả hàng xe bấm còi. Quê quá, chạy lẹ đi!','bad')}
+
 /* ---------- đá cầu, chạy vòng hồ ---------- */
 let kick=null,run=null;const cau=new THREE.Group();{const f=new THREE.Mesh(new THREE.ConeGeometry(.14,.34,6,1,true).rotateX(Math.PI),new THREE.MeshLambertMaterial({color:'#ff6f91',side:2,emissive:'#7a2438'})),b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,10),new THREE.MeshLambertMaterial({color:'#ffd23f'}));f.position.y=.2;cau.add(f,b);cau.scale.setScalar(1.35);cau.visible=false;sc.add(cau)}
 const aim=new THREE.Mesh(new THREE.RingGeometry(.86,1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.95,depthWrite:false}));aim.visible=false;sc.add(aim);
@@ -187,7 +197,7 @@ function guide(g,dt){const k=g.x+','+g.z+P.riding;if((routeT-=dt)<0||k!=routeK){
 function frame(dt){t+=dt;
   const sp=move(dt),mvg=sp>.5;
   if(playing&&!UI.busy()){if(kick)stepKick(dt);if(run)stepRun(dt)}
-  if(playing){patrol(dt,sp);rainNext-=dt;if(rainNext<0&&!rainT){rainT=55+Math.random()*45;UI.toast('Mưa rồi! Đường trơn, chạy chậm thôi.','info')}if(rainT){rainT=Math.max(0,rainT-dt);if(!rainT)rainNext=170+Math.random()*200}
+  if(playing){patrol(dt,sp);honk(dt,sp);rainNext-=dt;if(rainNext<0&&!rainT){rainT=55+Math.random()*45;UI.toast('Mưa rồi! Đường trơn, chạy chậm thôi.','info')}if(rainT){rainT=Math.max(0,rainT-dt);if(!rainT)rainNext=170+Math.random()*200}
     if(!UI.busy()){RPG.tick(dt,{moving:mvg,riding:P.riding,rain:rain>.4});const j=job();if(j&&Math.hypot(j.to.x-P.x,j.to.z-P.z)<(big()?5:2.2)){const r=RPG.finishJob();emote('jump');later(r&&r.event)}}
     if(RPG.s)RPG.s.pos={x:P.x,z:P.z,m:2,cv:zone()}}
   rain+=((rainT>0?1:0)-rain)*Math.min(1,dt*.6);
@@ -231,5 +241,5 @@ new ResizeObserver(size).observe(stage);size();
 wear(DATA.presets.def);free();
 UI.start(RPG.hasSave());
 R.setAnimationLoop(ms=>{const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw<.5)adapt(raw);frame(dt)});
-window.__game={P,W,R,sc,cam,folk,frame,hit,watch,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
+window.__game={P,W,R,sc,cam,folk,frame,hit,watch,wait,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 })();

@@ -32,7 +32,7 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}};
 let ac=null;
 const wake=()=>{if(!set.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}};
 // mỗi nốt: [tần số, trễ, dài, kiểu sóng, to, trượt tới]
-const SFX={whistle:[[2100,0,.16,'square',.05,2350],[2350,.18,.42,'square',.06,2050]],kick:[[240,0,.07,'triangle',.2,420]],tap:[[520,0,.05,'triangle',.12]],open:[[380,0,.07,'triangle',.13,560]],close:[[480,0,.07,'triangle',.1,320]],type:[[300,0,.02,'triangle',.03]],
+const SFX={honk:[[415,0,.13,'square',.05],[523,0,.13,'square',.035],[415,.19,.42,'square',.05],[523,.19,.42,'square',.035]],whistle:[[2100,0,.16,'square',.05,2350],[2350,.18,.42,'square',.06,2050]],kick:[[240,0,.07,'triangle',.2,420]],tap:[[520,0,.05,'triangle',.12]],open:[[380,0,.07,'triangle',.13,560]],close:[[480,0,.07,'triangle',.1,320]],type:[[300,0,.02,'triangle',.03]],
   coin:[[988,0,.07,'square',.05],[1319,.07,.22,'square',.05]],buy:[[660,0,.07,'triangle',.16],[880,.07,.07,'triangle',.16],[1175,.14,.18,'triangle',.14]],good:[[587,0,.1,'triangle',.15],[880,.09,.18,'triangle',.15]],
   bad:[[220,0,.14,'sawtooth',.06,150],[165,.12,.2,'sawtooth',.06,110]],quest:[[523,0,.1,'triangle',.16],[659,.1,.1,'triangle',.16],[784,.2,.26,'triangle',.16]],
   level:[[523,0,.12,'triangle',.18],[659,.11,.12,'triangle',.18],[784,.22,.12,'triangle',.18],[1047,.33,.45,'triangle',.2],[523,.33,.45,'sine',.12]],

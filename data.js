@@ -94,6 +94,8 @@ DATA.crush=[
   {id:'linh',name:'Diệu Linh',age:25,bio:'Cung Song Ngư. Nếu bạn hỏi lại cung gì thì thôi khỏi.',like:'hoi'},
   {id:'bao',name:'Gia Bảo',age:27,bio:'Hướng nội, trừ lúc cầm micro.',like:'gion'}
 ];
+/* người phía sau càm ràm khi đèn xanh mà không chạy: càng lâu càng gắt */
+DATA.honk=[['Xanh rồi kìa!','Đi đi bạn ơi!','Đèn xanh rồi đó!'],['Ngủ hả trời?','Coi điện thoại hả?','Đi lẹ giùm cái!','Chờ xanh hơn nữa hả?'],['Trời ơi là trời!','Mua luôn khúc đường này hả?','Cơm nguội hết rồi nè!','Bộ xe hết xăng hả?','Tui trễ làm rồi nè!']];
 DATA.bike=[
   {id:'lop',name:'Lốp gai bám đường',price:120,kind:'phu',desc:'Trời mưa chạy gần như trời ráo.'},
   {id:'may1',name:'Vệ sinh máy, thay nhớt',price:180,kind:'may',desc:'Xe chạy nhanh hơn 1,2.'},
