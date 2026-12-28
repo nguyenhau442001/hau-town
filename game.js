@@ -105,7 +105,7 @@ function hail(){if(!playing||UI.busy()||kick||run)return;const D=[['hem','Hẻm 
     UI.fade(()=>{P.x=d.q.x;P.z=d.q.z+(d.q.ry===undefined?0:1.7);P.vx=P.vz=0;P.goal=null;free();watch.px=P.x;watch.pz=P.z;watch.t={};look.set(P.x,1.2,P.z)},{icon:kind=='oto'?'car':'bike',text:'Tới nơi rồi',sub:r.text})}})}
 function openFrom(r){if(r.open=='kick'||r.open=='run'){UI.close();return r.open=='kick'?startKick():startRun()}if(r.open=='delivery'){UI.close();startJob(r)}else UI.open(r.open,r)}
 function startJob(r){if(!RPG.startJob(W.doors,P.x,P.z,{rain:rain>.4,rush:rush(),src:r.src,dist:pathLen}))UI.toast('Giao xong đơn đang cầm đã.','info')}
-const pathLen=(x,z)=>{const p=W.path(P.x,P.z,x,z)||[];let l=0,a=P.x,b=P.z;for(const[c,d]of[...p.map(q=>Array.isArray(q)?q:[q.x,q.z]),[x,z]]){l+=Math.hypot(c-a,d-b);a=c;b=d}return l};
+const pathLen=(x,z)=>{let l=0,a=P.x,b=P.z;for(const[c,d]of[...trip(P.x,P.z,x,z),[x,z]]){l+=Math.hypot(c-a,d-b);a=c;b=d}return l};
 const later=n=>{if(n)setTimeout(()=>{if(!UI.busy())talk(n)},900)};
 const hour=()=>RPG.s?.hour??9,rush=()=>{const h=hour();return h>=7&&h<9||h>=17&&h<19},job=()=>RPG.s?.job;
 function target(){if(job())return job().to;if(run)return W.lap[run.i%8];if(kick)return null;const q=RPG.target();if(!q)return null;if(q.npc){const f=folk.find(f=>f.id==q.npc);return f&&{x:f.x,z:f.z,npc:f}}if(q.place=='room')return{x:S.room.x,z:S.room.z};
@@ -183,19 +183,35 @@ function move(dt){
 // chỉ đường theo phố thật: tính lại mỗi giây, mũi tên nhắm điểm cách chừng 9 bước
 // nhìn thẳng có vướng gì không; và tìm lối né tường trên lưới 1 bước, chỉ dùng cho quãng ngắn
 const wall=(x,z,r,bx,bz)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1&&Math.hypot(f.x-x,f.z-z)<r+.32&&Math.hypot(f.x-bx,f.z-bz)>1.5);
-const clear=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az);for(let d=.35;d<l-.7;d+=.35)if(wall(ax+(bx-ax)*d/l,az+(bz-az)*d/l,.42,bx,bz))return false;return true};
-function detour(ax,az,bx,bz,max=90){const K=(i,j)=>i*512+j,from=new Map([[K(256,256),-1]]),at=k=>[ax+(k>>9)-256,az+(k&511)-256];let q=[K(256,256)],end=-1;
-  for(let d=0;d<max&&q.length&&end<0;d++){const n=[];for(const k of q){const[x,z]=at(k);if(Math.hypot(x-bx,z-bz)<1.6){end=k;break}for(const o of[512,-512,1,-1]){const e=k+o;if(from.has(e))continue;const[a,b]=at(e);if(wall(a,b,.45,bx,bz))continue;from.set(e,k);n.push(e)}}q=n}
-  if(end<0)return null;const p=[];for(let k=end;k!=-1;k=from.get(k))p.unshift(at(k));p.push([bx,bz]);const o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+40);while(j>i+1&&!clear(p[i][0],p[i][1],p[j][0],p[j][1]))j--;o.push(p[j]);i=j}return o.slice(1)}
-function plan(g){const l=Math.hypot(g.x-P.x,g.z-P.z);if(run||l<3)return[];const road=P.riding&&here.road,see=l<60&&clear(P.x,P.z,g.x,g.z);if(see&&(l<16||!road))return[];
-  let p=(W.path(P.x,P.z,g.x,g.z)||[]).map(q=>Array.isArray(q)?q:[q.x,q.z]);let len=0,a=[P.x,P.z];for(const q of[...p,[g.x,g.z]]){len+=Math.hypot(q[0]-a[0],q[1]-a[1]);a=q}
-  if(l<45&&(!P.riding||len>2.2*l||!p.length)){const d=detour(P.x,P.z,g.x,g.z,Math.min(90,len));if(d)return d}
+const wide=()=>big()?.8:.42,reach=()=>big()?4.4:1.6; // ô tô cần lối rộng hơn, và chỉ cần tới gần
+const clear=(ax,az,bx,bz,r=wide())=>{const l=Math.hypot(bx-ax,bz-az);for(let d=.35;d<l-.7;d+=.35)if(wall(ax+(bx-ax)*d/l,az+(bz-az)*d/l,r,bx,bz))return false;return true};
+// thử lối thoáng trước, không có mới đi sát tường
+function detour(ax,az,bx,bz,max=90){return lane(ax,az,bx,bz,max,wide()+.25)||lane(ax,az,bx,bz,max,wide()+.03)}
+function lane(ax,az,bx,bz,max,rw){const K=(i,j)=>i*512+j,from=new Map([[K(256,256),-1]]),at=k=>[ax+(k>>9)-256,az+(k&511)-256],near=reach();let q=[K(256,256)],end=-1;
+  for(let d=0;d<max&&q.length&&end<0;d++){const n=[];for(const k of q){const[x,z]=at(k);if(Math.hypot(x-bx,z-bz)<near){end=k;break}for(const o of[512,-512,1,-1]){const e=k+o;if(from.has(e))continue;const[a,b]=at(e);if(wall(a,b,rw,bx,bz))continue;from.set(e,k);n.push(e)}}q=n}
+  if(end<0)return null;const p=[];for(let k=end;k!=-1;k=from.get(k))p.unshift(at(k));p.push([bx,bz]);const o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+40);while(j>i+1&&!clear(p[i][0],p[i][1],p[j][0],p[j][1],rw-.03))j--;o.push(p[j]);i=j}return o.slice(1)}
+// lối đi bộ từ một chỗ ra tới lòng đường gần nhất (không xuyên nhà), xếp từ ngoài đường vô
+const ways=new Map();
+function entry(x,z,keep){const id=x+','+z+big();if(ways.has(id))return ways.get(id);const o=exit(x,z,keep,wide()+.25)||exit(x,z,keep,wide()+.03);if(keep)ways.set(id,o);return o}
+function exit(x,z,keep,rw){const K=(i,j)=>i*512+j,from=new Map([[K(256,256),-1]]),at=k=>[x+(k>>9)-256,z+(k&511)-256];let q=[K(256,256)],end=-1;if(keep&&big())for(let i=-4;i<5;i++)for(let j=-4;j<5;j++){const e=K(256+i,256+j);if((i||j)&&Math.hypot(i,j)<4.4&&!W.blocked(x+i,z+j,rw)){from.set(e,K(256,256));q.push(e)}}
+  for(let d=0;d<170&&q.length&&end<0;d++){const n=[];for(const k of q){const[a,b]=at(k);if(W.rules(a,b).road){end=k;break}for(const o of[512,-512,1,-1]){const e=k+o;if(from.has(e))continue;const[u,v]=at(e);if(W.blocked(u,v,rw))continue;from.set(e,k);n.push(e)}}q=n}
+  let o=null;if(end>=0){const p=[];for(let k=end;k!=-1;k=from.get(k))p.push(at(k));o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+40);while(j>i+1&&!clear(p[i][0],p[i][1],p[j][0],p[j][1],rw-.03))j--;o.push(p[j]);i=j}}
+  return o}
+// đường đi trọn vẹn: ra đường, theo phố, rồi vô tới cửa
+function trip(ax,az,bx,bz){const A=W.rules(ax,az).road?null:entry(ax,az),B=entry(bx,bz,true),a=A?A[0]:[ax,az],b=B?B[0]:[bx,bz];return[...(A?A.slice(0,-1).reverse():[]),...(W.path(a[0],a[1],b[0],b[1])||[]).map(q=>Array.isArray(q)?q:[q.x,q.z]),...(B?B.slice(0,-1):[])]}
+function plan(g){const l=Math.hypot(g.x-P.x,g.z-P.z);if(run)return[];const road=P.riding&&here.road,see=l<60&&clear(P.x,P.z,g.x,g.z);if(see&&(l<16||!road))return[];
+  let p=trip(P.x,P.z,g.x,g.z);let len=0,a=[P.x,P.z];for(const q of[...p,[g.x,g.z]]){len+=Math.hypot(q[0]-a[0],q[1]-a[1]);a=q}
+  if(l<60&&!road||l<45&&(len>2.2*l||!p.length)){const d=detour(P.x,P.z,g.x,g.z,Math.min(110,len*1.3));if(d)return d}
   // đoạn ra tới đường và đoạn từ đường vô tới nơi: né tường
   let i=0;while(i<p.length-1&&Math.hypot(p[i][0]-P.x,p[i][1]-P.z)<4)i++;if(p.length&&!clear(P.x,P.z,...p[i])){const d=detour(P.x,P.z,...p[i]);if(d)p=[...d,...p.slice(i+1)]}
   const e=p[p.length-1];if(e&&!clear(e[0],e[1],g.x,g.z)){const d=detour(e[0],e[1],g.x,g.z);if(d)p.push(...d)}return p}
-let aimAt=null,route=[],routeT=0,routeK='';
-function guide(g,dt){const k=g.x+','+g.z+P.riding;if((routeT-=dt)<0||k!=routeK){routeT=1;routeK=k;route=plan(g)}
-  if(!route.length)return[g.x,g.z];let b=0,m=1e9;route.forEach((q,i)=>{const l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<m){m=l;b=i}});let o=null;for(let i=b;i<=route.length;i++){const q=route[i]||[g.x,g.z],l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<2.5&&i<route.length)continue;if(o&&(l>13||!clear(P.x,P.z,q[0],q[1])))break;o=q;if(l>13)break}return o||[g.x,g.z]}
+// giữ một lộ trình và đi tới đâu tính tới đó; chỉ tính lại khi đổi đích, đi lạc, hoặc bị khuất
+let aimAt=null,route=[],trail=[],leg=0,routeT=0,routeK='';
+const off=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],u=Math.max(0,Math.min(1,((P.x-a[0])*x+(P.z-a[1])*z)/(x*x+z*z||1)));return Math.hypot(a[0]+x*u-P.x,a[1]+z*u-P.z)};
+function guide(g,dt){const k=g.x+','+g.z+P.riding+big(),see=q=>clear(P.x,P.z,q[0],q[1],wide()-.04),far=q=>Math.hypot(q[0]-P.x,q[1]-P.z);
+  if((routeT-=dt)<0||k!=routeK){routeT=1;const q=trail[leg];if(k!=routeK||!q||off(trail[leg-1],q)>4||far(q)<14&&!see(q)){routeK=k;trail=[[P.x,P.z],...plan(g),[g.x,g.z]];leg=1}}
+  while(leg<trail.length-1){const q=trail[leg],n=trail[leg+1],l=far(q),past=(P.x-q[0])*(n[0]-q[0])+(P.z-q[1])*(n[1]-q[1])>0;if(l<(P.riding?1.4:.6)||(far(n)<=13||l<2.5||past&&l<9)&&see(n))leg++;else break}
+  route=trail.slice(leg);return trail[leg]}
 function frame(dt){t+=dt;
   const sp=move(dt),mvg=sp>.5;gait=mvg?gait+dt*(.6+sp*.1):0; // nhịp chân cộng dồn: đổi tốc độ không làm chân nhảy cóc
   if(playing&&!UI.busy()){if(kick)stepKick(dt);if(run)stepRun(dt)}
@@ -215,7 +231,7 @@ function frame(dt){t+=dt;
   // mốc
   const jb=playing&&job(),g=playing?target():null;if(!g)route=[];pin.visible=ring.visible=!!g;arrow.visible=false;
   if(g){const h=g.npc?g.npc.h+.75:jb?2.6:1.3;pin.position.set(g.x,h+(still?0:.14*Math.sin(t*4)),g.z);pin.rotation.y=t;ring.position.set(g.x,.08,g.z);const s=jb?1.35:.8;ring.scale.set(s,1,s);
-    const l=Math.hypot(g.x-P.x,g.z-P.z);if(l>6){const q=aimAt=guide(g,dt),a=Math.atan2(q[0]-P.x,q[1]-P.z);arrow.visible=true;arrow.position.set(P.x+Math.sin(a)*1.35,.25,P.z+Math.cos(a)*1.35);arrow.rotation.y=a}}
+    const l=Math.hypot(g.x-P.x,g.z-P.z);if(l<=3)aimAt=null;else{const q=aimAt=guide(g,dt),a=Math.atan2(q[0]-P.x,q[1]-P.z);arrow.visible=true;arrow.position.set(P.x+Math.sin(a)*1.35,.25,P.z+Math.cos(a)*1.35);arrow.rotation.y=a}}
   W.update(dt,t,{hour:hour(),rain,player:{x:P.x,z:P.z,riding:P.riding},rush:rush()});
   {const h=hour(),n=Math.max(0,Math.min(1,h>12?(h-17.3)/1.2:(6.2-h)/1));halo.intensity=9*n;halo.position.set(P.x+Math.sin(yaw)*1.8,2.8,P.z+Math.cos(yaw)*1.8)}
   camera(dt);
@@ -243,5 +259,5 @@ new ResizeObserver(size).observe(stage);size();
 wear(DATA.presets.def);free();
 UI.start(RPG.hasSave());
 R.setAnimationLoop(ms=>{const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw<.5)adapt(raw);frame(dt)});
-window.__game={P,W,R,sc,cam,folk,frame,hit,watch,wait,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
+window.__game={pathLen,P,W,R,sc,cam,folk,frame,hit,watch,wait,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 })();
