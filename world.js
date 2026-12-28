@@ -367,6 +367,7 @@ function traffic(root,mobile,mat){
   const END=f=>f.H?66:60,put=(v,f,s)=>{v.on=true;v.f=f;v.s=s;v.v=v.v0*.7;v.l=0;f.q.push(v)},lanes=ty=>AX.filter(f=>!!f.k==(ty==4));
   let clock=0,quality=1;const st={h:'g',v:'r'},near=[],O=new THREE.Object3D();O.rotation.order='YXZ';
   const color=t=>{t%=25;return t<10?['g','r']:t<12?['y','r']:t<13.2?['r','r']:t<22?['r','g']:t<23.8?['r','y']:['r','r']};
+  const light=(x,z,dx,dz)=>{const H=Math.abs(dx)>Math.abs(dz),d=Math.sign(H?dx:dz),dist=-8.5-d*(H?x:z),k=H?0:1;if(Math.abs(H?z:x)>5||dist<-.2||dist>34)return null;const s=color(clock)[k];let left=0;while(left<25&&color(clock+left)[k]==s)left+=.1;return{s,left,dist}};
   // rải xe lúc đầu
   let k0=0;for(const v of V){if(k0>=N*.5)break;const f=pick(lanes(v.ty)),s=rr(-END(f)+3,END(f)-3);if(Math.abs(s)>11&&!f.q.some(o=>Math.abs(o.s-s)<6)){put(v,f,s);k0++}}for(const f of AX)f.q.sort((a,b)=>b.s-a.s);
   function step(dt,rush,rain,p){
@@ -388,7 +389,7 @@ function traffic(root,mobile,mat){
     // chỉ đẩy lên GPU xe ở gần
     for(const t of types)t.i=0;near.length=0;const coat=rain>.45;for(const v of V){if(!v.on)continue;const dx=v.x-p.x,dz=v.z-p.z;if(dx*dx+dz*dz>1936)continue;const t=types[v.ty];if(t.i>=t.n)continue;const i=t.i++;O.position.set(v.x,v.v>.1&&v.ty<4?.012*Math.sin(clock*21+v.s):0,v.z);O.rotation.set(0,v.ry,v.lean);O.updateMatrix();t.m.setMatrixAt(i,O.matrix);t.g.attributes.iA.array.set(v.a,i*3);t.g.attributes.iB.array.set(coat?v.r:v.b,i*3);t.g.attributes.iC.array.set(v.c,i*3);near.push(v)}
     for(const t of types){t.m.count=t.i;t.m.instanceMatrix.needsUpdate=true;for(const k of['iA','iB','iC'])t.g.attributes[k].needsUpdate=true}}
-  return{step,st,V,near,setQ(q){quality=q},hit(x,z){for(const v of V){if(!v.on||v.v<1.3)continue;const H=v.f.H,a=Math.abs(H?x-v.x:z-v.z),b=Math.abs(H?z-v.z:x-v.x);if(a<v.len/2+.35&&b<v.hw+.38)return true}return false}}}
+  return{step,st,V,near,light,setQ(q){quality=q},hit(x,z){for(const v of V){if(!v.on||v.v<1.3)continue;const H=v.f.H,a=Math.abs(H?x-v.x:z-v.z),b=Math.abs(H?z-v.z:x-v.x);if(a<v.len/2+.35&&b<v.hw+.38)return true}return false}}}
 
 /* ---------- lịch trời ---------- */
 // giờ, trời, hemi trên, hemi dưới, cường độ hemi, nắng, cường độ nắng, đêm
@@ -408,7 +409,11 @@ function build(scene,{mobile=false}={}){
   for(const s of SHOP)hSign(...s);for(const s of SHOP)vSign(s[0],s[1],s[2]);
   cityGround();streets();market();hem();gatesBuild(gates);backdrop();
   // đèn giao thông bốn góc
-  const TL=[];for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*5.35,z=sz*5.35;cy(.09,.07,3.1,'#6c7480',x,0,z,6);bx(.36,1.06,.36,'#262a35',x,2.35,z,{bot:1});bx(.46,.05,.46,'#262a35',x,3.42,z);bc(x,z,.4,.4);for(let i=0;i<3;i++)for(const[a,b,k]of[[0,1,'v'],[0,-1,'v'],[1,0,'h'],[-1,0,'h']])TL.push([x+a*.19,3.2-i*.32,z+b*.19,i,k])}
+  // mỗi chiều xe một cây, bên phải ngay vạch dừng, mặt đèn quay về phía người lái, lưng đen
+  const TL=[],BAR=[];for(const[px,pz,dx,dz,k]of[[-8.9,5.6,1,0,'h'],[8.9,-5.6,-1,0,'h'],[-5.6,-8.9,0,1,'v'],[5.6,8.9,0,-1,'v']]){const lx=dz,lz=-dx,hx=px+lx*.7,hz=pz+lz*.7,w=dx?.34:1,d=dx?1:.34;
+    cy(.11,.09,3.9,'#6c7480',px,0,pz,6);rod([px,3.65,pz],[hx,3.65,hz],.06,'#6c7480');bx(w,2.7,d,'#1b1e27',hx,1.05,hz,{bot:1});bc(px,pz,.4,.4);
+    for(let i=0;i<3;i++){TL.push([hx-dx*.2,3.3-i*.85,hz-dz*.2,i,k,dx]);bx(dx?.4:.86,.06,dx?.86:.4,'#1b1e27',hx-dx*.3,3.7-i*.85,hz-dz*.3,{bot:1})}
+    BAR.push([dx?px-dx*.05:-dz*2.5,dx?dx*2.5:pz-dz*.05,dx,k])}
   const root=new THREE.Group();scene.add(root);const mat=mkMat(),gm=mkMat(0,1),fm=mkMat(1),stat=(o,m,c,r=true)=>{const h=new THREE.Mesh(bufs(o),m);h.castShadow=c;h.receiveShadow=r;h.matrixAutoUpdate=false;root.add(h);return h};
   const eye=v3().set(0,99,1),gd=stat(ground,gm,false);gd.frustumCulled=false;gd.renderOrder=-1;gd.onBeforeRender=(_,__,cam)=>{if(cam.isPerspectiveCamera)eye.setFromMatrixPosition(cam.matrixWorld)};
   for(const k in chunks)stat(chunks[k],mat,k.endsWith('_c'));stat(far,mat,false,false);
@@ -422,7 +427,8 @@ function build(scene,{mobile=false}={}){
   const add={map:gt,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false},glowM=new THREE.MeshBasicMaterial({...add,vertexColors:true}),glow=new THREE.Mesh(gg,glowM);root.add(glow);
   // đèn pha: vệt sáng trước đầu xe
   const beam=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7,3.8).rotateX(-HP).translate(0,.055,2.5),new THREE.MeshBasicMaterial({...add,color:'#ffe6ae'}),100);beam.frustumCulled=false;beam.count=0;root.add(beam);
-  const tl=new THREE.InstancedMesh(new THREE.SphereGeometry(.125,7,5),patch(new THREE.MeshBasicMaterial()),TL.length),O=new THREE.Object3D();tl.frustumCulled=false;TL.forEach((q,i)=>{O.position.set(q[0],q[1],q[2]);O.updateMatrix();tl.setMatrixAt(i,O.matrix);tl.setColorAt(i,tc.set('#333333'))});root.add(tl);
+  const tl=new THREE.InstancedMesh(new THREE.SphereGeometry(.36,14,10),patch(new THREE.MeshBasicMaterial()),TL.length),O=new THREE.Object3D();tl.frustumCulled=false;TL.forEach((q,i)=>{O.position.set(q[0],q[1],q[2]);O.scale.set(q[5]?.3:1,1,q[5]?1:.3);O.updateMatrix();tl.setMatrixAt(i,O.matrix);tl.setColorAt(i,tc.set('#333333'))});root.add(tl);O.scale.set(1,1,1);
+  const bar=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.02,1),patch(new THREE.MeshBasicMaterial()),4);bar.frustumCulled=false;BAR.forEach((q,i)=>{O.position.set(q[0],.03,q[1]);O.scale.set(q[2]?.4:4.6,1,q[2]?4.6:.4);O.updateMatrix();bar.setMatrixAt(i,O.matrix);bar.setColorAt(i,tc.set('#ffffff'))});O.scale.set(1,1,1);root.add(bar);
   // ánh sáng
   const hemi=new THREE.HemisphereLight('#ffffff','#a9a8b8',1.7),sun=new THREE.DirectionalLight('#fff3df',2.3);sun.castShadow=true;const sm=mobile?1024:2048,SR=mobile?17:22;sun.shadow.mapSize.set(sm,sm);sun.shadow.radius=3;sun.shadow.normalBias=.04;sun.shadow.bias=-.0004;Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:1,far:90});root.add(hemi,sun,sun.target);
   const sky=new THREE.Color('#a9dcf5');scene.background=sky;scene.fog=new THREE.Fog('#a9dcf5',42,98);
@@ -463,12 +469,12 @@ function build(scene,{mobile=false}={}){
     if(hour>5.4&&hour<18.8){const u=(hour-5.4)/13.4*PI;dir.set(Math.cos(u)*17,9+15*Math.sin(u),13)}else dir.set(-9,21,12);dir.normalize();
     const px=player.x,pz=player.z-3,tx=2*SR/sm;rt.set(0,1,0).cross(dir).normalize();up.copy(dir).cross(rt);const su=Math.round((px*rt.x+pz*rt.z)/tx)*tx,sv=Math.round((px*up.x+pz*up.z)/tx)*tx,sd=px*dir.x+pz*dir.z;sun.target.position.set(0,0,0).addScaledVector(rt,su).addScaledVector(up,sv).addScaledVector(dir,sd);sun.position.copy(sun.target.position).addScaledVector(dir,42);
     tf.step(Math.min(dt,.05),+rush||0,rain,player);
-    const key=tf.st.h+tf.st.v;if(key!=last){last=key;TL.forEach((q,j)=>{const on='ryg'[q[3]]==tf.st[q[4]];tl.setColorAt(j,tc.set((on?['#ff3b2f','#ffc62e','#2ee67a']:['#4a1c1c','#4a3d18','#17402b'])[q[3]]))});tl.instanceColor.needsUpdate=true}
+    const key=tf.st.h+tf.st.v;if(key!=last){last=key;TL.forEach((q,j)=>{const on='ryg'[q[3]]==tf.st[q[4]];tl.setColorAt(j,tc.set((on?['#ff3b2f','#ffc62e','#2ee67a']:['#2a1214','#2a2412','#10251a'])[q[3]]))});tl.instanceColor.needsUpdate=true;BAR.forEach((q,j)=>bar.setColorAt(j,tc.set({r:'#ff3b2f',y:'#ffc62e',g:'#2ee67a'}[tf.st[q[3]]])));bar.instanceColor.needsUpdate=true}
     beam.material.opacity=.5*sst(.15,.8,nl);beam.visible=beam.material.opacity>.01;if(beam.visible){let j=0;for(const v of tf.near){const e=v.ty==4?.6:0;O.position.set(v.x+Math.sin(v.ry)*e,0,v.z+Math.cos(v.ry)*e);O.rotation.set(0,v.ry,0);O.scale.setScalar(e?1.35:1);O.updateMatrix();beam.setMatrixAt(j++,O.matrix)}beam.count=j;beam.instanceMatrix.needsUpdate=true}
     rainL.visible=rain>.03;if(rainL.visible){rm.uniforms.t.value=t%600;rm.uniforms.o.value=.85*rain*(1-.35*n);rm.uniforms.c.value.set(player.x,0,player.z+2)}}
   function setQuality(l){sun.castShadow=!l;tf.setQ(l?.6:1);rg.setDrawRange(0,l?RN:Infinity)}
   function vehicle(look={}){const o=fix=newOut();M.identity();bike(look.paint||'#c8433a',{box:look.box,boxc:look.boxc});fix=null;const g=new THREE.Group(),h=new THREE.Mesh(bufs(o),gm);h.castShadow=true;h.receiveShadow=true;g.add(h);return g}
   chunks={};ground=far=sg=null;
-  return{boxes:myBoxes,doors:D2,litter:L2,gates,bounds,mapCanvas,toMap,setRoom,update,hitTraffic:tf.hit,vehicle,setQuality,cutaway:true,setCutaway:v=>{U.cut.value=v?1:0},traffic:tf}}
+  return{boxes:myBoxes,doors:D2,litter:L2,gates,bounds,mapCanvas,toMap,setRoom,update,hitTraffic:tf.hit,vehicle,setQuality,light:tf.light,cutaway:true,setCutaway:v=>{U.cut.value=v?1:0},traffic:tf}}
 return{build};
 })();
