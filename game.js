@@ -126,7 +126,7 @@ function frame(dt){t+=dt;
   {const h=hour(),n=Math.max(0,Math.min(1,h>12?(h-17.3)/1.2:(6.2-h)/1));halo.intensity=9*n;halo.position.set(P.x+Math.sin(yaw)*1.8,2.8,P.z+Math.cos(yaw)*1.8)}
   camera(dt);
   if(playing){focus=find();UI.prompt(UI.busy()||!focus?null:focus.label);if((hudT-=dt)<0){hudT=.12;sync();UI.hud(RPG.s,{rain:rain>.4,rush:rush(),riding:P.riding,light:P.riding&&W.light?W.light(P.x,P.z,Math.sin(P.ry),Math.cos(P.ry)):null});UI.job(jb?{left:jb.left,total:jb.time,pay:jb.pay}:null);
-    UI.minimap(W,P,[...folk.map(f=>({x:f.x,z:f.z,kind:'npc'})),...(g?[{x:g.x,z:g.z,kind:jb?'job':'quest'}]:[])])}}
+    P.yaw=yaw;UI.minimap(W,P,[...folk.map(f=>({x:f.x,z:f.z,kind:'npc'})),...(g?[{x:g.x,z:g.z,kind:jb?'job':'quest'}]:[])])}}
   R.render(sc,cam)}
 function camera(dt){
   const intro=!playing||trying,sm=cam.aspect<.8,D0=intro?(sm?6.6:5.4):13*zoom*(P.riding?1.15:1),e=intro?.16:pitch,ya=intro?0:yaw;

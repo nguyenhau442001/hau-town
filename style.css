@@ -51,7 +51,7 @@ kbd{font:700 12px/1 "Baloo 2",system-ui,sans-serif;min-width:20px;height:20px;pa
 .tr{position:absolute;right:var(--r);top:var(--t);width:148px;display:grid;gap:8px}
 .mini{width:148px;height:148px;border-radius:24px;background:#cfe6c0;border:4px solid #fff;overflow:hidden;box-shadow:var(--shade);display:block}.mini canvas{width:100%;height:100%;display:block}
 .clock{min-height:36px;padding:2px 12px;border-radius:18px;background:var(--sign);color:#fff;box-shadow:var(--shade);display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.1}
-.clock b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.clock span{font-size:14px;white-space:nowrap}.clock svg{width:19px;height:19px;color:var(--on)}
+.clock b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.clock{flex-wrap:wrap;gap:0 6px;padding:6px 10px}.clock span{font-size:14px;white-space:nowrap}.clock strong,.clock small{flex:1 0 100%;text-align:center;line-height:1.25}.clock i{font-style:normal}.clock strong{font-size:14.5px;font-weight:700}.clock small{font-size:12.5px;color:#cfdcff}.clock small.due{color:#ffd23f;font-weight:700}.clock svg{width:19px;height:19px;color:var(--on)}
 .rush{padding:5px 10px;border-radius:14px;background:var(--on);font-size:14px;font-weight:700;line-height:1.15;text-align:center;box-shadow:var(--shade)}
 .light{position:absolute;left:50%;top:calc(var(--t) + 104px);transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:5px 15px 5px 5px;border-radius:26px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:var(--shade)}.light i{font-style:normal}.light b{width:42px;height:42px;border-radius:50%;display:grid;place-content:center;font-size:21px;font-weight:800;color:var(--ink);background:#2ee67a;font-variant-numeric:tabular-nums}.light[data-s=r] b{background:#ff4a3d;color:#fff}.light[data-s=y] b{background:#ffc62e}
 .dock{position:absolute;left:var(--l);bottom:var(--b);display:flex;gap:4px;padding:5px;border-radius:20px;background:var(--panel);box-shadow:var(--shade)}
@@ -155,7 +155,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 /* điện thoại dọc */
 @media(max-width:699px){
   .tl{width:calc(100% - var(--l) - var(--r) - 104px);max-width:300px;gap:6px}.plate{min-height:58px;padding:4px 12px 4px 5px;gap:8px}.lv{width:48px;height:48px;font-size:20px}
-  .tr{width:96px;gap:6px}.mini{width:96px;height:96px;border-radius:20px}.clock{flex-wrap:wrap;gap:0 5px;padding:4px 6px;border-radius:15px}.rush{font-size:13px;padding:4px 6px}
+  .tr{width:96px;gap:6px}.mini{width:96px;height:96px;border-radius:20px}.clock strong{font-size:14px}.clock small{font-size:12px}.clock strong i,.clock span+b+span{display:none}.clock{gap:0 5px;padding:4px 6px;border-radius:15px}.rush{font-size:13px;padding:4px 6px}
   .job{position:static;margin:0;width:100%;padding:7px 12px 9px}.job b{font-size:21px;min-width:50px}.jobbing .quest{display:none}
   .quest span{-webkit-line-clamp:2}
   .touch .dock{top:auto;bottom:calc(var(--b) + 142px);left:var(--l);right:auto}
@@ -168,12 +168,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
   .title{left:var(--l);right:var(--r);top:var(--t);bottom:var(--b);width:auto;transform:none;align-content:space-between}.sign{padding:20px 24px 18px;justify-self:center;width:100%;max-width:400px}.sign h1{font-size:clamp(40px,min(17vw,8.6vh),72px)}.sign p{font-size:16px}
   .toasts{top:auto;bottom:calc(var(--b) + 228px)}.busy .toasts,.titled .toasts{bottom:auto;top:var(--t)}.panelled .toasts{top:calc(var(--t) + 4px)}
 }
-@media(max-width:699px){.light{top:calc(var(--t) + 172px);left:auto;right:var(--r);transform:none;padding:4px 12px 4px 4px}.light b{width:36px;height:36px;font-size:18px}.light i{display:none}.busy .light{visibility:hidden}}
+@media(max-width:699px){.light{top:calc(var(--t) + 214px);left:auto;right:var(--r);transform:none;padding:4px 12px 4px 4px}.light b{width:36px;height:36px;font-size:18px}.light i{display:none}.busy .light{visibility:hidden}}
 /* điện thoại ngang */
 @media(max-height:520px) and (min-width:560px){
   .light{top:var(--t);padding:3px 13px 3px 4px;font-size:14px}.light b{width:36px;height:36px;font-size:18px}.jobbing .light{top:calc(var(--t) + 66px)}
   .tl{width:250px;gap:6px}.plate{min-height:54px;padding:3px 12px 3px 4px}.lv{width:46px;height:46px;font-size:19px}.quest{padding:5px 12px 6px}.quest span{-webkit-line-clamp:2;font-size:13px}.cash{height:32px;font-size:16px}
-  .tr{width:104px;gap:5px}.mini{width:104px;height:104px;border-radius:20px}.clock{flex-wrap:wrap;gap:0 5px;padding:3px 6px;border-radius:14px}.rush{font-size:13px;padding:4px 6px}
+  .tr{width:104px;gap:5px}.mini{width:104px;height:104px;border-radius:20px}.clock strong{font-size:14px}.clock small{font-size:12px}.clock strong i,.clock span+b+span{display:none}.clock{gap:0 5px;padding:3px 6px;border-radius:14px}.rush{font-size:13px;padding:4px 6px}
   .job{width:230px;margin-left:-115px;padding:6px 12px 8px}.job b{font-size:20px;min-width:48px}
   .touch .dock{right:calc(var(--r) + 112px)}.touch .dock button:first-child{min-width:52px;min-height:52px}
   .stick{width:120px;height:120px}.round{width:58px;height:58px}.dock button{min-width:66px;min-height:50px}
