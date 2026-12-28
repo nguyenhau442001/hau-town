@@ -1,7 +1,7 @@
 /* RPG: luật chơi, không đụng DOM hay THREE. Tiền tính bằng nghìn đồng, giờ là số thực 0..24. */
 (function(){
 const node=typeof module!='undefined'&&module.exports,D=node?require('./data.js'):window.DATA;
-const KEY='tanbinh-rpg',VER=1,HOUR=30,RENT=150,RENT_DAYS=3,DEBT_CAP=600,BAG=20,LV_MAX=20;
+const KEY='tanbinh-rpg',BAK=KEY+'-phong',VER=1,HOUR=30,RENT=150,RENT_DAYS=3,DEBT_CAP=600,BAG=20,LV_MAX=20;
 const NPC=Object.keys(D.npcs),STATS=Object.keys(D.stats),MAIN=D.quests.filter(q=>q.main),SIDE=D.quests.filter(q=>!q.main);
 const by=(a,id)=>a.find(o=>o.id===id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const isObj=o=>!!o&&typeof o=='object'&&!Array.isArray(o),pick=a=>a[Math.floor(R.rand()*a.length)%a.length];
@@ -19,9 +19,15 @@ const say=t=>String(t).replace(/\{ten\}/g,()=>R.s.name).replace(/\{no\}/g,()=>R.
 const store=()=>{try{return globalThis.localStorage||null}catch(e){return null}};
 R.save=()=>{if(!R.s)return false;try{store().setItem(KEY,JSON.stringify(R.s));return true}catch(e){return false}};
 const read=()=>{try{const t=store().getItem(KEY);return t?sanitize(JSON.parse(t)):null}catch(e){return null}};
-R.hasSave=()=>!!read();
-R.load=()=>{const s=read();if(!s)return null;R.s=s;resetMem();refresh();return R.s};
-R.reset=()=>{R.s=null;resetMem();try{store().removeItem(KEY)}catch(e){}};
+/* bản chính hỏng thì lấy bản phòng hờ (chép lúc mở game lần gần nhất) */
+const spare=()=>{try{const t=store().getItem(BAK);return t?sanitize(JSON.parse(t)):null}catch(e){return null}},keepSpare=s=>{try{store().setItem(BAK,JSON.stringify(s))}catch(e){}};
+R.peek=()=>read()||spare();R.hasSave=()=>!!R.peek();
+R.canSave=()=>{try{const g=store(),k=KEY+'-thu';g.setItem(k,'1');const ok=g.getItem(k)=='1';g.removeItem(k);return ok}catch(e){return false}};
+/* mã lưu: chép qua máy khác, hoặc cất phòng khi trình duyệt xóa dữ liệu */
+R.pack=()=>R.s?'TB1.'+btoa(unescape(encodeURIComponent(JSON.stringify(R.s)))):'';
+R.unpack=t=>{let s=null;try{const m=/TB1\.([A-Za-z0-9+/=\s]+)/.exec(String(t));s=m&&sanitize(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s+/g,''))))))}catch(e){}if(!s)return false;R.s=s;resetMem();refresh();keepSpare(s);R.save();return true};
+R.load=()=>{const s=R.peek();if(!s)return null;keepSpare(s);R.s=s;resetMem();refresh();return R.s};
+R.reset=()=>{R.s=null;resetMem();try{store().removeItem(KEY);store().removeItem(BAK)}catch(e){}};
 R.new=p=>{R.s=fresh(isObj(p)?p:{});resetMem();changed();return R.s};
 R.onChange=()=>R.save();
 function resetMem(){pend=null;saveT=0;bumpT=0;lastE=null;lastLine={};rain=false;src='chuTu'}
@@ -30,14 +36,14 @@ const cleanName=n=>(typeof n=='string'?Array.from(n.replace(/[\u0000-\u001f\u007
 function cleanFace(f){const d=D.presets.def,o=isObj(f)?f:{},hex=(v,x)=>/^#[0-9a-f]{6}$/i.test(v)?v:x;
   return{hs:D.presets.hair.some(h=>h.hs===o.hs)?o.hs:d.hs,hair:hex(o.hair,d.hair),skin:hex(o.skin,d.skin),gl:o.gl===undefined?d.gl:o.gl?1:0}}
 function fresh(p){
-  const c=clsOf(p.cls),s={v:VER,name:cleanName(p.name),cls:c.id,face:cleanFace(p.look),day:1,hour:8.5,money:200,energy:0,level:1,xp:0,points:0,stats:{...c.stats},aff:{},
-    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},xe:{own:['cu'],on:'cu'},visit:{},love:{st:'',who:null,at:'',due:0,score:0,n:0,ghost:0,sad:false,day:0,swipe:0},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
+  const c=clsOf(p.cls),s={v:VER,name:cleanName(p.name),cls:c.id,sex:p.sex=='nam'||p.sex=='nu'?p.sex:'',face:cleanFace(p.look),day:1,hour:8.5,money:200,energy:0,level:1,xp:0,points:0,stats:{...c.stats},aff:{},
+    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},xe:{own:['cu'],on:'cu'},visit:{},love:{st:'',who:null,at:'',due:0,score:0,n:0,ghost:0,sad:false,day:0,swipe:0,seek:''},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
     q:{main:0,step:0,n:0,side:{}},flags:{},job:null,pos:null,buff:0,full:0,daily:{day:1,greet:[],chat:[],com:false,sell:false},hag:{},ev:{},evJob:0,law:{pts:12,warned:[],n:0,paid:0,day:0,beg:0,clean:0},count:{jobs:0,late:0,scrap:0,earned:0,sleep:0,kick:0,run:0}};
   NPC.forEach(n=>s.aff[n]=n=='chuTu'?8:5);s.energy=maxE(s);return s}
 /* dựng lại từ bản mới, chỉ nhận giá trị hợp lệ của bản lưu */
 function sanitize(o){
   if(!isObj(o)||!isObj(o.stats)||!(Number(o.v)<=VER))return null;
-  const s=fresh({name:o.name,cls:o.cls,look:o.face}),num=(v,a,b,d)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b,d)=>Math.round(num(v,a,b,d));
+  const s=fresh({name:o.name,cls:o.cls,look:o.face,sex:o.sex}),num=(v,a,b,d)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b,d)=>Math.round(num(v,a,b,d));
   const ids=(a,list)=>Array.isArray(a)?[...new Set(a.filter(i=>typeof i=='string'&&by(list,i)))]:[],sub=k=>isObj(o[k])?o[k]:{};
   s.day=int(o.day,1,99999,1);s.hour=num(o.hour,0,23.999,8.5);s.money=int(o.money,0,9999999,0);s.level=int(o.level,1,LV_MAX,1);s.points=int(o.points,0,60,0);
   STATS.forEach(k=>s.stats[k]=int(o.stats[k],1,10,s.stats[k]));NPC.forEach(n=>s.aff[n]=int(sub('aff')[n],0,100,s.aff[n]));
@@ -53,7 +59,8 @@ function sanitize(o){
   for(const k in sub('flags'))if(FLAGS.has(k)&&o.flags[k]===true)s.flags[k]=true;
   const p=o.pos;if(isObj(p)&&isFinite(p.x)&&isFinite(p.z)&&typeof p.x=='number'&&typeof p.z=='number'){if(p.m===2)s.pos={x:clamp(p.x,-2000,2000),z:clamp(p.z,-2000,2000),m:2,cv:p.cv===true}}
   {const x=sub('xe');s.xe.own=['cu',...ids(x.own,D.xe).filter(i=>i!='cu')];if(s.xe.own.includes(x.on))s.xe.on=x.on;Object.keys(D.places).forEach(k=>{const v=sub('visit')[k];if(isObj(v))s.visit[k]={n:int(v.n,0,99999,0),day:int(v.day,0,s.day,0),today:int(v.today,0,9,0)}})}
-  {const l=sub('love'),w=by(D.crush,l.who),st=['hop','hen','cho','yeu'].includes(l.st)&&w?l.st:'';if(!(st=='hen'&&!['cafe','karaoke'].includes(l.at)))Object.assign(s.love,{st,who:st?w.id:null,at:st=='hen'?l.at:''});Object.assign(s.love,{due:num(l.due,0,s.day*24+s.hour+12,0),score:int(l.score,0,4,0),n:st?int(l.n,0,3,0):0,ghost:int(l.ghost,0,9999,0),sad:!!l.sad,day:int(l.day,0,s.day,0),swipe:int(l.swipe,0,9,0)})}
+  {const l=sub('love'),w=by(D.crush,l.who),st=['hop','hen','cho','yeu'].includes(l.st)&&w?l.st:'';if(!(st=='hen'&&!['cafe','karaoke'].includes(l.at)))Object.assign(s.love,{st,who:st?w.id:null,at:st=='hen'?l.at:''});Object.assign(s.love,{due:num(l.due,0,s.day*24+s.hour+12,0),score:int(l.score,0,4,0),n:st?int(l.n,0,3,0):0,ghost:int(l.ghost,0,9999,0),sad:!!l.sad,day:int(l.day,0,s.day,0),swipe:int(l.swipe,0,9,0),seek:['nam','nu','caHai'].includes(l.seek)?l.seek:''})}
+  {const j=sub('job'),t=isObj(j.to)?j.to:{},ok=v=>typeof v=='number'&&isFinite(v);if(ok(t.x)&&ok(t.z)&&ok(j.left)&&ok(j.time)&&ok(j.pay)&&has(GOODS,j.src)){const time=int(j.time,60,600,60);s.job={to:{x:clamp(t.x,-2000,2000),z:clamp(t.z,-2000,2000)},time,left:num(j.left,-40,time,0),pay:int(j.pay,0,400,0),food:GOODS[j.src].includes(j.food)?j.food:GOODS[j.src][0],src:j.src}}}
   s.buff=num(o.buff,0,s.day*24+s.hour+6,0);s.full=num(o.full,0,100,0);
   const d=sub('daily'),npcs=a=>Array.isArray(a)?NPC.filter(n=>a.includes(n)):[];if(d.day===s.day)s.daily={day:s.day,greet:npcs(d.greet),chat:npcs(d.chat),com:!!d.com,sell:!!d.sell,...(d.kick?{kick:true}:{}),...(d.run?{run:true}:{})};
   D.clothes.forEach(c=>{const h=has(sub('hag'),c.id)&&o.hag[c.id];if(!isObj(h)||h.day!==s.day)return;const fl=num(h.floor,Math.ceil(c.price*.6),c.price,c.price);
@@ -111,7 +118,7 @@ R.tick=(dt,e={})=>{const s=R.s;if(!s||!(dt>0))return;dt=Math.min(dt,5);rain=!!e.
   if(e.moving){const k=(1-.1*R.skillRank('daiSuc'))*(s.cls=='thethao'?.85:1)*(s.room.includes('cay')?.92:1);energy(-dt*(e.riding?.022:.055)*k)}
   else if(s.energy<maxE(s)*.25)energy(dt*.15); // đứng thở, không bao giờ kẹt ở 0
   if(s.job){s.job.left-=dt;if(s.job.left<-40)R.failJob()}
-  saveT+=dt;if(saveT>10){saveT=0;changed()}};
+  saveT+=dt;if(saveT>3){saveT=0;changed()}};
 function credit(n){const r=R.s.rent;const d=Math.min(r.debt,n);r.debt-=d;r.credit=Math.min(RENT,r.credit+n-d)}
 const rentCost=()=>R.s.flags.ketGiuHem?100:RENT;
 function newDay(){const s=R.s,r=s.rent;s.day++;if(s.law.pts>0)s.law.pts=Math.min(12,s.law.pts+1);s.daily={day:s.day,greet:[],chat:[],com:false,sell:false};s.hag={};
@@ -306,7 +313,7 @@ R.place=id=>{const s=R.s,p=has(D.places,id)&&D.places[id];if(!s||!p)return null;
   return node(kara?'Phòng còn trống, máy lạnh mát rượi. Đi với ai đây?':'Quán đông mà thơm mùi trà. Ngồi với ai đây?',[...two.map(party),party(null),out])};
 const RPG_clock=()=>R.clock();
 /* hẹn hò: quẹt, hợp, hẹn, đi, rồi chờ tin nhắn. Buổi đầu với ai cũng bị ghost; sau đó còn tùy duyên */
-const APP='Quẹt Quẹt',who=()=>by(D.crush,R.s.love.who);
+let lastC='';const APP='Quẹt Quẹt',who=()=>by(D.crush,R.s.love.who);
 R.dating=()=>{const s=R.s,l=s.love,w=who(),n=(t,c)=>mk(null,t,c,APP),out=bye('Cất điện thoại');if(!s)return null;if(l.day!=s.day){l.day=s.day;l.swipe=0}
   const at=id=>({label:'Hẹn ở '+D.places[id].name,hint:'Mở từ '+hh(D.places[id].open[0])+' tới '+hh(D.places[id].open[1])+', nhớ đem chừng 100k',kind:'quest',do:()=>{l.st='hen';l.at=id;changed();return n(w.name+': "Ok, vậy gặp ở '+D.places[id].name+' nha!" Tới nơi rồi bấm vô quán là gặp.',[bye('Đi thay đồ')])}}),drop={label:'Thôi, hủy hợp',kind:'bye',do:()=>{Object.assign(l,{st:'',who:null,n:0});changed();return n('Đã hủy hợp. Biển còn nhiều cá.',[bye('Ừ')])}};
   if(l.st=='hop')return n((l.n?w.name+' muốn gặp lại bạn. ':'Hợp rồi! '+w.name+', '+w.age+' tuổi: "Chào bạn, ăn cơm chưa?" ')+'Hẹn ở đâu?',[at('cafe'),at('karaoke'),drop,out]);
@@ -314,7 +321,12 @@ R.dating=()=>{const s=R.s,l=s.love,w=who(),n=(t,c)=>mk(null,t,c,APP),out=bye('C�
   if(l.st=='cho')return n('Bạn: "Về tới nhà chưa?" Trạng thái: đã xem. Bạn: "Bữa nay vui ghê!" Trạng thái: đang gõ... rồi thôi.',[bye('Úp điện thoại xuống bàn')]);
   if(l.st=='yeu')return n(w.name+': "Nhớ ăn uống đàng hoàng nha." Hai người đang quen nhau. App hỏi có muốn gỡ app không.',[{label:'Nhắn: đang nhớ nè',hint:l.swipe?'Hôm nay nhắn rồi':'+10 năng lượng',disabled:!!l.swipe,kind:'quest',do:()=>{l.swipe=1;energy(10);changed();return n(w.name+' thả tim liền trong một giây. Không ghost.',[bye('Cười một mình')])}},drop,out]);
   if(l.swipe>=5)return n('Hết lượt quẹt hôm nay rồi. App khuyên bạn ra ngoài gặp người thật.'+(l.ghost?' Số lần bị ghost: '+l.ghost+'.':''),[out]);
-  const c=pick(D.crush);return n(c.name+', '+c.age+' tuổi. '+c.bio,[{label:'Quẹt phải',hint:'Còn '+(5-l.swipe)+' lượt hôm nay',kind:'quest',do:()=>{l.swipe++;const ok=R.rand()*100<45+statOf(s,'duyen')*4;if(!ok){changed();return n(c.name+' chưa quẹt lại. Có khi người ta bận rửa chén.',[{label:'Quẹt tiếp',kind:'quest',do:()=>R.dating()},out])}Object.assign(l,{st:'hop',who:c.id,n:0,score:0});sfx('level');changed();return R.dating()}},{label:'Quẹt trái',kind:'quest',do:()=>{l.swipe++;changed();return R.dating()}},out])};
+  const ask=(t,list,set)=>n(t,[...list.map(([v,label])=>({label,kind:'quest',do:()=>{set(v);changed();return R.dating()}})),out]);
+  if(!s.sex)return ask('Tạo hồ sơ hẹn hò. Bạn là...',[['nam','Nam'],['nu','Nữ']],v=>s.sex=v);
+  if(!l.seek)return ask('Bạn muốn gặp ai?',[['nu','Bạn nữ'],['nam','Bạn nam'],['caHai','Ai cũng được']],v=>l.seek=v);
+  const fit=R.matches(),again=fit.filter(c=>c.id!=lastC),c=pick(again.length?again:fit);lastC=c.id;return n(c.name+', '+c.age+' tuổi. '+c.bio,[{label:'Quẹt phải',hint:'Còn '+(5-l.swipe)+' lượt hôm nay',kind:'quest',do:()=>{l.swipe++;const ok=R.rand()*100<45+statOf(s,'duyen')*4;if(!ok){changed();return n(c.name+' chưa quẹt lại. Có khi người ta bận rửa chén.',[{label:'Quẹt tiếp',kind:'quest',do:()=>R.dating()},out])}Object.assign(l,{st:'hop',who:c.id,n:0,score:0});sfx('level');changed();return R.dating()}},{label:'Quẹt trái',kind:'quest',do:()=>{l.swipe++;changed();return R.dating()}},{label:'Đổi người muốn gặp',hint:'Đang tìm: '+{nu:'bạn nữ',nam:'bạn nam',caHai:'ai cũng được'}[l.seek],do:()=>{l.seek='';changed();return R.dating()}},out])};
+/* chỉ hiện người đúng giới tính mình tìm, và người đó cũng tìm giới tính của mình */
+R.matches=()=>D.crush.filter(c=>(R.s.love.seek=='caHai'||c.sex==R.s.love.seek)&&(c.seek=='caHai'||c.seek==R.s.sex));
 function date(p){const s=R.s,l=s.love,w=who(),cost=100,n=(t,c)=>mk(null,t,c,w.name);
   if(!canPay(cost)||s.energy<8)return n(w.name+' nhắn đang tới. Mà bạn '+(canPay(cost)?'mệt quá rồi, cần 8 năng lượng.':'còn thiếu '+R.vnd(cost-s.money)+' để trả tiền nước cho đàng hoàng.'),[bye('Ra ngoài xoay xở đã')]);
   const Q=[['"Bình thường rảnh bạn hay làm gì?"',{nghe:['Kể ngắn thôi, rồi hỏi lại bạn ấy','Bạn ấy kể một hơi mười phút, mắt sáng rỡ.'],hoi:['Hỏi: bạn đoán thử coi?','Bạn ấy đoán sai bét, hai đứa cười.'],gion:['Mình hay đếm lô cốt trên đường','Bạn ấy phì cười, suýt sặc nước.']}],['Phục vụ đem nhầm ly. Không khí hơi khựng.',{nghe:['Từ tốn đổi ly giúp bạn ấy','Bạn ấy nói: tinh tế ghê.'],hoi:['Hỏi bạn ấy muốn uống thử ly lạ không','Uống thử, dở, nhưng có chuyện để kể.'],gion:['Nói ly này chắc là định mệnh','Bạn ấy lắc đầu cười: sến quá!']}]];l.score=0;

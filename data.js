@@ -87,12 +87,18 @@ DATA.places={
 };
 /* app hẹn hò: hồ sơ hư cấu, ai cũng là người lớn */
 DATA.crush=[
-  {id:'nhien',name:'An Nhiên',age:26,bio:'Thích mèo, ghét trễ hẹn. Hay đi trễ.',like:'nghe'},
-  {id:'khang',name:'Khang',age:28,bio:'Tập gym năm buổi một tuần, nhắc chuyện đó bảy lần một ngày.',like:'hoi'},
-  {id:'thu',name:'Minh Thư',age:27,bio:'Đọc sách, uống trà, tìm người biết im lặng đúng lúc.',like:'nghe'},
-  {id:'quan',name:'Quân',age:29,bio:'Nhiếp ảnh dạo. Chụp đồ ăn trước, ăn sau.',like:'gion'},
-  {id:'linh',name:'Diệu Linh',age:25,bio:'Cung Song Ngư. Nếu bạn hỏi lại cung gì thì thôi khỏi.',like:'hoi'},
-  {id:'bao',name:'Gia Bảo',age:27,bio:'Hướng nội, trừ lúc cầm micro.',like:'gion'}
+  {id:'nhien',name:'An Nhiên',sex:'nu',seek:'nam',age:26,bio:'Thích mèo, ghét trễ hẹn. Hay đi trễ.',like:'nghe'},
+  {id:'thu',name:'Minh Thư',sex:'nu',seek:'caHai',age:27,bio:'Đọc sách, uống trà, tìm người biết im lặng đúng lúc.',like:'nghe'},
+  {id:'linh',name:'Diệu Linh',sex:'nu',seek:'nam',age:25,bio:'Cung Song Ngư. Nếu bạn hỏi lại cung gì thì thôi khỏi.',like:'hoi'},
+  {id:'my',name:'Hà My',sex:'nu',seek:'nam',age:28,bio:'Làm bánh cuối tuần. Bánh nở thì mời, bánh xẹp thì cũng mời.',like:'gion'},
+  {id:'tram',name:'Bảo Trâm',sex:'nu',seek:'caHai',age:26,bio:'Hát karaoke 98 điểm. Máy chấm, không phải mình tự khai.',like:'gion'},
+  {id:'vy',name:'Tường Vy',sex:'nu',seek:'nu',age:27,bio:'Leo núi, trồng xương rồng, trả lời tin nhắn chậm hơn cả hai.',like:'hoi'},
+  {id:'khang',name:'Khang',sex:'nam',seek:'nu',age:28,bio:'Tập gym năm buổi một tuần, nhắc chuyện đó bảy lần một ngày.',like:'hoi'},
+  {id:'quan',name:'Quân',sex:'nam',seek:'caHai',age:29,bio:'Nhiếp ảnh dạo. Chụp đồ ăn trước, ăn sau.',like:'gion'},
+  {id:'bao',name:'Gia Bảo',sex:'nam',seek:'nu',age:27,bio:'Hướng nội, trừ lúc cầm micro.',like:'gion'},
+  {id:'phuc',name:'Hoàng Phúc',sex:'nam',seek:'nu',age:26,bio:'Nuôi một con cá vàng tên Đại Ca. Đại Ca chưa thích ai bao giờ.',like:'nghe'},
+  {id:'duy',name:'Nhật Duy',sex:'nam',seek:'caHai',age:28,bio:'Biết sửa quạt, biết nấu mì, chưa biết mở lời.',like:'nghe'},
+  {id:'son',name:'Thái Sơn',sex:'nam',seek:'nam',age:27,bio:'Chạy bộ sáu giờ sáng. Tìm người chịu dậy, hoặc chịu chờ.',like:'hoi'}
 ];
 /* người phía sau càm ràm khi đèn xanh mà không chạy: càng lâu càng gắt */
 DATA.honk=[['Xanh rồi kìa!','Đi đi bạn ơi!','Đèn xanh rồi đó!'],['Ngủ hả trời?','Coi điện thoại hả?','Đi lẹ giùm cái!','Chờ xanh hơn nữa hả?'],['Trời ơi là trời!','Mua luôn khúc đường này hả?','Cơm nguội hết rồi nè!','Bộ xe hết xăng hả?','Tui trễ làm rồi nè!']];
