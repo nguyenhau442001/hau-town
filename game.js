@@ -27,7 +27,11 @@ const COPS=S.cops.map((c,i)=>{const g=avatar({...COP,skin:['#e0ad84','#f3cba9','
 COPS.push({x:S.anhLam.x,z:S.anhLam.z,see:26});
 // người qua đường: đi tới lui theo vỉa hè, lối công viên
 const WL=[{hs:'long',tor:'#f3b6c6',up:'#f3b6c6',col:'#f3b6c6',pants:'#46507a',hair:'#3b2a26'},{k:2,tor:'#dfe8f5',up:'#dfe8f5',col:'#dfe8f5',pants:'#33415f',hat:'helmet',hatc:'#3b7bff'},{hs:'bun',tor:'#a686c9',up:'#a686c9',col:'#a686c9',pants:'#a686c9',hat:'la'},{tor:'#f2a03f',up:'#f2a03f',col:'#f2a03f',pants:'#3c4a63',hat:'cap',hatc:'#1f8f83'},{hs:'bun',tor:'#7cc3a2',up:'#7cc3a2',col:'#7cc3a2',pants:'#4a4f63'},{hs:'short',tor:'#ffffff',up:'#ffffff',col:'#ffffff',pants:'#25345c',gl:1},{hs:'long',tor:'#e8573f',up:'#e8573f',col:'#e8573f',pants:'#2b2c36'},{hs:'short',tor:'#5a8fd0',up:'#5a8fd0',col:'#ffffff',pants:'#4a4038'},{hs:'bun',tor:'#ffd23f',up:'#ffd23f',col:'#ffd23f',pants:'#3c4a63'}];
-const crowd=S.walks.map((p,i)=>{const g=avatar(WL[i%WL.length],'walk',i+9);g.add(new THREE.Mesh(disc,discM));sc.add(g);const c=[0];for(let k=1;k<p.length;k++)c.push(c[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));return{g,p,c,l:c[c.length-1],d:i*7,s:1.3+i%9*.12,k:0,J:g.userData.J}});
+// chỗ đi học, đi làm, đi chơi: bảng tên đứng trước cửa nhà thật gần tọa độ đã chọn
+const spots=Object.entries(DATA.places).map(([id,p])=>{let b=W.doors[0],m=1e9;for(const d of W.doors){const l=Math.hypot(d.x-p.x,d.z-p.z);if(l<m){m=l;b=d}}
+  const c=document.createElement('canvas');c.width=512;c.height=224;const tx=new THREE.CanvasTexture(c),draw=()=>{const q=c.getContext('2d');q.clearRect(0,0,512,224);q.fillStyle=p.color;q.strokeStyle='#ffffff';q.lineWidth=12;q.beginPath();q.roundRect(10,10,492,180,34);q.fill();q.stroke();q.fillStyle='#ffffff';q.beginPath();q.moveTo(236,190);q.lineTo(256,218);q.lineTo(276,190);q.fill();q.textAlign='center';q.textBaseline='middle';q.font='800 76px "Baloo 2",system-ui,sans-serif';q.fillText(p.sign,256,82,460);q.fillStyle='#ffe27a';q.font='700 42px "Baloo 2",system-ui,sans-serif';q.fillText(p.sub,256,148,460);tx.needsUpdate=true};draw();document.fonts?.load?.('800 76px "Baloo 2"','Hé Lô').then(draw).catch(()=>{});tx.colorSpace=THREE.SRGBColorSpace;
+  const g=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));g.scale.set(3.3,1.44,1);g.position.set(b.x,3.7,b.z);const o=new THREE.Mesh(new THREE.RingGeometry(.8,1.02,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:p.color,transparent:true,opacity:.85,depthWrite:false}));o.position.set(b.x,.07,b.z);sc.add(g,o);W.labels.push({name:p.sign,x:b.x,z:b.z,kind:'area'});return{id,p,g,o,x:b.x,z:b.z}});
+const crowd=S.walks.map((p,i)=>{const g=avatar(WL[i%WL.length],'walk',i+9);g.traverse(o=>o.castShadow=false);g.add(new THREE.Mesh(disc,discM));sc.add(g);const c=[0];for(let k=1;k<p.length;k++)c.push(c[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));return{g,p,c,l:c[c.length-1],d:i*7,s:1.3+i%9*.12,k:0,J:g.userData.J}});
 
 /* ---------- mốc chỉ đường, ve chai ---------- */
 const pinM=new THREE.MeshBasicMaterial({color:'#ffd23f'}),pin=new THREE.Mesh(new THREE.ConeGeometry(.26,.5,4).rotateX(Math.PI),pinM);sc.add(pin);
@@ -40,20 +44,20 @@ const litter=()=>{const n=W.litter.length;for(let i=0;i<120;i++){const q=W.litte
 for(let i=0;i<Math.min(N,W.litter.length-1);i++)junk.push(litter());
 
 /* ---------- va chạm ---------- */
-const hit=(x,z,r=.4)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1&&Math.hypot(f.x-x,f.z-z)<r+.32);
+const hit=(x,z,r=.4)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1.2&&Math.hypot(f.x-x,f.z-z)<r+.32);
 // đang chạy xe thì đầu xe (hoặc đuôi khi lùi) cũng không được chui vô tường
-function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1,f=Math.sign(dx*Math.sin(P.ry)+dz*Math.cos(P.ry))||1,ex=P.riding?Math.sin(P.ry)*.62*f:0,ez=P.riding?Math.cos(P.ry)*.62*f:0,tip=P.riding&&!W.blocked(P.x+ex,P.z+ez,.3),no=(x,z)=>hit(x,z)||tip&&W.blocked(x+ex,z+ez,.3);let moved=0;
+function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1,f=Math.sign(dx*Math.sin(P.ry)+dz*Math.cos(P.ry))||1,C=big(),L=C?1.3:.62,r=C?.8:.3,ex=P.riding?Math.sin(P.ry)*L*f:0,ez=P.riding?Math.cos(P.ry)*L*f:0,tip=P.riding&&!W.blocked(P.x+ex,P.z+ez,r),mid=C&&!hit(P.x,P.z,.8)?.8:.4,no=(x,z)=>hit(x,z,mid)||tip&&W.blocked(x+ex,z+ez,r);let moved=0;
   for(let i=0;i<n;i++){const x=P.x+dx/n,z=P.z+dz/n;if(!no(x,z)){P.x=x;P.z=z;moved++}else if(!no(x,P.z)){P.x=x;moved+=.5}else if(!no(P.x,z)){P.z=z;moved+=.5}}return moved/n}
 // xe cộ, người qua đường là vật cứng: đẩy người chơi ra, trả về độ mạnh cú đụng
-function crash(){let hard=0;const sn=Math.sin(P.ry),cs=Math.cos(P.ry),R0=.36,pts=P.riding?[.58,0,-.58]:[0];
+function crash(){let hard=0;const sn=Math.sin(P.ry),cs=Math.cos(P.ry),C=big(),R0=C?.84:.36,pts=C?[1.3,0,-1.3]:P.riding?[.58,0,-.58]:[0];
   const push=(nx,nz,d,ox,oz)=>{const x=P.x+nx*d,z=P.z+nz*d;if(!hit(x,z)){P.x=x;P.z=z}else if(!hit(x,P.z))P.x=x;else if(!hit(P.x,z))P.z=z;const into=-((P.vx-ox)*nx+(P.vz-oz)*nz),own=-(P.vx*nx+P.vz*nz);hard=Math.max(hard,into);if(own>0){const k=Math.min(1,own/(Math.hypot(P.vx,P.vz)||1));if(P.riding){const q=1-k*1.15;P.vx*=q;P.vz*=q}else{P.vx+=nx*own;P.vz+=nz*own}}};
-  for(const v of W.traffic.near){if(!v.on||Math.abs(v.x-P.x)>4||Math.abs(v.z-P.z)>4)continue;const tx=Math.sin(v.ry),tz=Math.cos(v.ry),hl=v.len/2;
+  for(const v of W.traffic.near){if(!v.on||Math.abs(v.x-P.x)>5||Math.abs(v.z-P.z)>5)continue;const tx=Math.sin(v.ry),tz=Math.cos(v.ry),hl=v.len/2;
     for(const o of pts){const dx=P.x+sn*o-v.x,dz=P.z+cs*o-v.z,a=dx*tx+dz*tz,b=dx*tz-dz*tx,ca=Math.max(-hl,Math.min(hl,a)),cb=Math.max(-v.hw,Math.min(v.hw,b));let ea=a-ca,eb=b-cb,l=Math.hypot(ea,eb),d=R0-l;if(d<=0)continue;
       if(l<1e-4){const pa=hl-Math.abs(a),pb=v.hw-Math.abs(b);if(pb<pa){ea=0;eb=Math.sign(b)||1;d=R0+pb}else{eb=0;ea=Math.sign(a)||1;d=R0+pa}}else{ea/=l;eb/=l}
       push(ea*tx+eb*tz,ea*tz-eb*tx,d+.01,v.tx*v.v,v.tz*v.v);if(a>-.2)v.v=0;else v.v*=.6}}
   for(const c of crowd){if(!(c.near<2))continue;const p=c.g.position;for(const o of pts){const dx=P.x+sn*o-p.x,dz=P.z+cs*o-p.z,l=Math.hypot(dx,dz)||.01,d=R0+.28-l;if(d>0)push(dx/l,dz/l,d+.01,0,0)}}
   // xoay tại chỗ mà đầu hay đuôi xe chạm tường thì nhích xe ra
-  if(P.riding)for(const q of[1,-1])for(let i=0;i<4&&W.blocked(P.x+sn*.6*q,P.z+cs*.6*q,.12);i++){const x=P.x-sn*.06*q,z=P.z-cs*.06*q;if(hit(x,z))break;P.x=x;P.z=z}
+  const tl=C?1.35:.6,tr=C?.6:.12;if(P.riding)for(const q of[1,-1])for(let i=0;i<4&&W.blocked(P.x+sn*tl*q,P.z+cs*tl*q,tr);i++){const x=P.x-sn*.06*q,z=P.z-cs*.06*q;if(hit(x,z))break;P.x=x;P.z=z}
   return hard}
 function free(){if(!hit(P.x,P.z))return;for(let r=.4;r<12;r+=.4)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hit(x,z)){P.x=x;P.z=z;return}}P.x=S.start.x;P.z=S.start.z}
 
@@ -62,7 +66,7 @@ let lookT=0,lift=0,liftX=0,yaw=0,pitch=.56,zoom=1,playing=false,rain=0,rainT=0,r
 const keys=new Set(),typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 const DIR={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(!playing||UI.busy()||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;if(DIR[e.code]){keys.add(e.code);P.goal=null;e.preventDefault()}
-  if(e.repeat)return;if(e.code=='KeyE'||e.code=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();act()}if(e.code=='KeyF')ride();if(e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();kick?hitCau():emote('jump')}});
+  if(e.repeat)return;if(e.code=='KeyE'||e.code=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();act()}if(e.code=='KeyF')ride();if(e.code=='KeyG')hail();if(e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();kick?hitCau():emote('jump')}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 const pt=new Map();let mv=0,pinch=0;const ray=new THREE.Raycaster(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 cv.addEventListener('pointerdown',e=>{if(!pt.size)mv=0;pt.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;cv.setPointerCapture(e.pointerId)});
@@ -74,21 +78,29 @@ const up=e=>{const had=pt.delete(e.pointerId);if(!had||e.type!='pointerup'||mv>8
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const setZoom=z=>zoom=Math.max(.45,Math.min(1.7,z));cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(e.deltaY*.0012))},{passive:false});
 
-function ride(){if(!playing||UI.busy()||kick||run)return;if(!P.riding&&!RPG.canRide())return UI.toast('Bằng lái hết điểm rồi. Tới chốt công viên gặp anh Lâm học lại luật.','bad');P.riding=!P.riding;watch.t={};hudT=0;setBike();bike.visible=P.riding;P.act='idle';P.w=0}
+// ô tô to hơn: cần chỗ trống mới lên được
+const big=()=>P.riding&&!!RPG.xe().car,fits=a=>[1.25,0,-1.25].every(o=>!hit(P.x+Math.sin(a)*o,P.z+Math.cos(a)*o,.82));
+function ride(){if(!playing||UI.busy()||kick||run)return;if(!P.riding&&!RPG.canRide())return UI.toast('Bằng lái hết điểm rồi. Tới chốt công viên gặp anh Lâm học lại luật.','bad');if(!P.riding&&RPG.xe().car){const q=W.rules(P.x,P.z),d=q.dir?Math.atan2(q.dir.x,q.dir.z):P.ry,a=[d,d+Math.PI,P.ry,P.ry+Math.PI/2].find(fits);if(a===undefined)return UI.toast('Chỗ này chật, ô tô vô không lọt. Ra đường lớn rồi lên xe.','bad');P.ry=a;yaw=a+Math.PI}P.riding=!P.riding;watch.t={};hudT=0;setBike();bike.visible=P.riding;P.act='idle';P.w=0}
 function emote(id){if(!playing||P.riding||kick)return;P.act=id;P.actT=id=='jump'?.62:2.6;P.goal=null}
 /* ---------- tương tác ---------- */
 let focus=null;
 function find(){let b=null,m=2.6;const c=(o,x,z,r=2.6)=>{const l=Math.hypot(x-P.x,z-P.z);if(l<r&&l<m){m=l;b=o}};
   for(const f of folk)if(!f.cop)c({k:'npc',id:f.id,f,label:'Nói chuyện với '+f.n.name},f.x,f.z);
+  for(const s of spots)c({k:'place',s,label:'Vô '+s.p.name},s.x,s.z,2.4);
   c({k:'room',label:'Vào phòng'},S.room.x,S.room.z,2);
   junk.forEach((j,i)=>{if(!j.wait)c({k:'junk',i,label:P.riding?'Xuống xe nhặt ve chai':'Nhặt ve chai'},j.x,j.z,P.riding?2.6:1.7)});
   for(const g of W.gates)c({k:'gate',g,label:'Xem bảng thông báo'},g.x,g.z,4.5);return b}
 function act(){if(!playing||UI.busy())return;if(kick)return hitCau();if(!focus)return;const f=focus;keys.clear();P.goal=null;P.vx=P.vz=0;
   if(f.k=='npc'){f.f.face=Math.atan2(P.x-f.f.x,P.z-f.f.z);P.ry=f.f.face+Math.PI;talk(RPG.talk(f.id))}
   else if(f.k=='room')UI.open('room',{});
+  else if(f.k=='place'){if(P.riding)ride();talk(RPG.place(f.s.id))}
   else if(f.k=='junk'){if(P.riding)ride();const r=RPG.pickScrap();if(r&&r.ok)junk[f.i].wait=25+Math.random()*30}
   else UI.toast(f.g.name+' đang rào lại, mai mốt mới mở.','info')}
-function talk(n){if(!n)return UI.close();if(n.open)return openFrom(n);UI.dialog(n,c=>talk(RPG.choose(c)),()=>{})}
+function talk(n){if(!n)return UI.close();if(n.fade){const f=n.fade;n.fade=null;UI.close();return UI.fade(()=>{},{icon:'sun',text:f.text,sub:f.sub,done:()=>talk(n)})}if(n.open)return openFrom(n);UI.dialog(n,c=>talk(RPG.choose(c)),()=>{})}
+// gọi xe: trả tiền, tua chút thời gian, xuống ngay chỗ cần tới
+function hail(){if(!playing||UI.busy()||kick||run)return;if(job())return UI.toast('Đang cầm đơn của khách, giao xong rồi hãy gọi xe.','bad');const D=[['hem','Hẻm trọ','Về nhà',S.start],['cho','Chợ Tân Bình','Sạp cô Diệu, chú Bảy',S.coDieu],['bay','Ngã tư Bảy Hiền','Anh Tài, anh Phát, cô Ba',S.anhPhat],['cv','Công viên Hoàng Văn Thụ','Đá cầu, chạy bộ',S.anhLam],...spots.map(s=>[s.id,s.p.name,s.p.desc,s])].map(([id,name,sub,q])=>({id,name,sub,q,dist:Math.hypot(q.x-P.x,q.z-P.z)*1.3})).filter(d=>d.dist>26);
+  const now={rain:rain>.4,rush:rush()};UI.open('hail',{list:D,now,go(id,kind){const d=D.find(d=>d.id==id),r=RPG.hail(d.dist,kind,now);if(!r.ok)return;if(P.riding){P.riding=false;setBike();bike.visible=false}
+    UI.fade(()=>{P.x=d.q.x;P.z=d.q.z+(d.q.ry===undefined?0:1.7);P.vx=P.vz=0;P.goal=null;free();watch.px=P.x;watch.pz=P.z;watch.t={};look.set(P.x,1.2,P.z)},{icon:kind=='oto'?'car':'bike',text:'Tới nơi rồi',sub:r.text})}})}
 function openFrom(r){if(r.open=='kick'||r.open=='run'){UI.close();return r.open=='kick'?startKick():startRun()}if(r.open=='delivery'){UI.close();startJob(r)}else UI.open(r.open,r)}
 function startJob(r){if(!RPG.startJob(W.doors,P.x,P.z,{rain:rain>.4,rush:rush(),src:r.src,dist:pathLen}))UI.toast('Giao xong đơn đang cầm đã.','info')}
 const pathLen=(x,z)=>{const p=W.path(P.x,P.z,x,z)||[];let l=0,a=P.x,b=P.z;for(const[c,d]of[...p.map(q=>Array.isArray(q)?q:[q.x,q.z]),[x,z]]){l+=Math.hypot(c-a,d-b);a=c;b=d}return l};
@@ -114,7 +126,7 @@ function patrol(dt,sp){
   const al=q.dir&&sp>2.5?(P.vx*q.dir.x+P.vz*q.dir.z)/sp:0;
   if(hold('nguoc',on&&!q.junction&&al<-.75&&(q.oneway||q.edge>.12),1.3))return;
   if(hold('le',q.sidewalk&&!q.junction&&sp>4&&Math.abs(al)>.75,1.6))return;
-  hold('mu',!RPG.hasHelmet()&&on&&sp>1&&COPS.some(c=>Math.hypot(c.x-x,c.z-z)<13),.4,70)}
+  hold('mu',!RPG.xe().car&&!RPG.hasHelmet()&&on&&sp>1&&COPS.some(c=>Math.hypot(c.x-x,c.z-z)<13),.4,70)}
 
 /* ---------- đá cầu, chạy vòng hồ ---------- */
 let kick=null,run=null;const cau=new THREE.Group();{const f=new THREE.Mesh(new THREE.ConeGeometry(.14,.34,6,1,true).rotateX(Math.PI),new THREE.MeshLambertMaterial({color:'#ff6f91',side:2,emissive:'#7a2438'})),b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,10),new THREE.MeshLambertMaterial({color:'#ffd23f'}));f.position.y=.2;cau.add(f,b);cau.scale.setScalar(1.35);cau.visible=false;sc.add(cau)}
@@ -136,7 +148,7 @@ const look=new THREE.Vector3(P.x,1.2,P.z);let dist=13,bump=0,hudT=0,camAt=null;
 const turn=(a,b,k)=>a+(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*k;
 function size(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=cam.aspect<.8?46:38;cam.updateProjectionMatrix()}
 // lái xe: tiến là chạy thẳng theo đầu xe, trái phải là bẻ lái, kéo ngược là thắng rồi lùi. Có đích thì tự hướng về đích
-function steer(x,z,top,far,dt){const wet=rain>.4,m=2.9-1.5*Math.min(1,Math.hypot(P.vx,P.vz)/12);let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
+function steer(x,z,top,far,dt){const wet=rain>.4,m=(2.9-1.5*Math.min(1,Math.hypot(P.vx,P.vz)/12))*(big()?.72:1);let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
   if(P.goal){const d=turn(0,Math.atan2(x,z)-P.ry,1);w=Math.max(-m,Math.min(m,d*2.8));want=top*Math.min(1,Math.hypot(x,z))*(1-.6*Math.min(1,Math.abs(d)/1.3))*Math.max(.25,Math.min(1,far/5))}
   else{const dz0=q=>Math.abs(q)<.2?0:Math.sign(q)*(Math.min(1,Math.abs(q))-.2)/.8,sx=dz0(x),sy=dz0(z);
     if(sy>0&&sy>=Math.abs(sx)*.6){want=v>.5?0:-2.4*sy;w=-sx*m*(v<-.1?-1:1)}else if(sx||sy){want=top*Math.max(-sy,Math.abs(sx)*.6)*(1-.3*Math.abs(sx));w=-sx*m}
@@ -159,7 +171,7 @@ function move(dt){
 // chỉ đường theo phố thật: tính lại mỗi giây, mũi tên nhắm điểm cách chừng 9 bước
 // nhìn thẳng có vướng gì không; và tìm lối né tường trên lưới 1 bước, chỉ dùng cho quãng ngắn
 const wall=(x,z,r,bx,bz)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1&&Math.hypot(f.x-x,f.z-z)<r+.32&&Math.hypot(f.x-bx,f.z-bz)>1.5);
-const clear=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az);for(let d=.7;d<l-.7;d+=.7)if(wall(ax+(bx-ax)*d/l,az+(bz-az)*d/l,.42,bx,bz))return false;return true};
+const clear=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az);for(let d=.35;d<l-.7;d+=.35)if(wall(ax+(bx-ax)*d/l,az+(bz-az)*d/l,.42,bx,bz))return false;return true};
 function detour(ax,az,bx,bz,max=90){const K=(i,j)=>i*512+j,from=new Map([[K(256,256),-1]]),at=k=>[ax+(k>>9)-256,az+(k&511)-256];let q=[K(256,256)],end=-1;
   for(let d=0;d<max&&q.length&&end<0;d++){const n=[];for(const k of q){const[x,z]=at(k);if(Math.hypot(x-bx,z-bz)<1.6){end=k;break}for(const o of[512,-512,1,-1]){const e=k+o;if(from.has(e))continue;const[a,b]=at(e);if(wall(a,b,.45,bx,bz))continue;from.set(e,k);n.push(e)}}q=n}
   if(end<0)return null;const p=[];for(let k=end;k!=-1;k=from.get(k))p.unshift(at(k));p.push([bx,bz]);const o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+40);while(j>i+1&&!clear(p[i][0],p[i][1],p[j][0],p[j][1]))j--;o.push(p[j]);i=j}return o.slice(1)}
@@ -176,16 +188,16 @@ function frame(dt){t+=dt;
   const sp=move(dt),mvg=sp>.5;
   if(playing&&!UI.busy()){if(kick)stepKick(dt);if(run)stepRun(dt)}
   if(playing){patrol(dt,sp);rainNext-=dt;if(rainNext<0&&!rainT){rainT=55+Math.random()*45;UI.toast('Mưa rồi! Đường trơn, chạy chậm thôi.','info')}if(rainT){rainT=Math.max(0,rainT-dt);if(!rainT)rainNext=170+Math.random()*200}
-    if(!UI.busy()){RPG.tick(dt,{moving:mvg,riding:P.riding,rain:rain>.4});const j=job();if(j&&Math.hypot(j.to.x-P.x,j.to.z-P.z)<2.2){const r=RPG.finishJob();emote('jump');later(r&&r.event)}}
+    if(!UI.busy()){RPG.tick(dt,{moving:mvg,riding:P.riding,rain:rain>.4});const j=job();if(j&&Math.hypot(j.to.x-P.x,j.to.z-P.z)<(big()?5:2.2)){const r=RPG.finishJob();emote('jump');later(r&&r.event)}}
     if(RPG.s)RPG.s.pos={x:P.x,z:P.z,m:2,cv:zone()}}
   rain+=((rainT>0?1:0)-rain)*Math.min(1,dt*.6);
   me.position.set(P.x,0,P.z);me.rotation.y=P.ry;
-  if(body){const a=P.riding?'ride':P.act!='idle'?P.act:mvg?'walk':'idle';animate(body,P.act=='jump'?.62-P.actT>0?(.62-P.actT)*.66:0:mvg&&!P.riding?t*(.6+sp*.1):t,1-Math.exp(-dt*14),a);body.position.y=P.riding?.12:0;
-    me.rotation.z=P.riding&&!still?Math.max(-.3,Math.min(.3,-P.w*.15*Math.min(1,sp/7))):0}
+  if(body){const a=P.riding?'ride':P.act!='idle'?P.act:mvg?'walk':'idle';animate(body,P.act=='jump'?.62-P.actT>0?(.62-P.actT)*.66:0:mvg&&!P.riding?t*(.6+sp*.1):t,1-Math.exp(-dt*14),a);body.position.y=P.riding?.12:0;body.visible=!big();
+    me.rotation.z=P.riding&&!still?Math.max(-.3,Math.min(.3,(big()?.25:-1)*P.w*.15*Math.min(1,sp/7))):0}
   for(const f of folk){const l=Math.hypot(f.x-P.x,f.z-P.z);f.g.visible=l<48;if(l>7)f.face=undefined;f.g.rotation.y=turn(f.g.rotation.y,f.face??f.r,1-Math.exp(-dt*6));if(!still)f.g.scale.y=f.g.scale.x*(1+.012*Math.sin(t*2.2+f.x))}
   for(const c of crowd){const wait=c.near<1.1;if(!wait)c.d+=c.s*dt;const u=c.d%(2*c.l),back=u>c.l,v=back?2*c.l-u:u;let k=c.k;while(k<c.p.length-2&&v>c.c[k+1])k++;while(k>0&&v<c.c[k])k--;c.k=k;
     const a=c.p[k],b=c.p[k+1],f=(v-c.c[k])/(c.c[k+1]-c.c[k]||1),gx=a[0]+(b[0]-a[0])*f,gz=a[1]+(b[1]-a[1])*f,r=Math.atan2(b[0]-a[0],b[1]-a[1])+(back?Math.PI:0);
-    c.g.position.set(gx,.02,gz);c.g.rotation.y=turn(c.g.rotation.y,r,Math.min(1,dt*6));c.near=Math.hypot(gx-P.x,gz-P.z);const vis=c.near<38;c.g.visible=vis;
+    c.g.position.set(gx,.02,gz);c.g.rotation.y=turn(c.g.rotation.y,r,Math.min(1,dt*6));c.near=Math.hypot(gx-P.x,gz-P.z);const vis=c.near<28;c.g.visible=vis;
     if(vis){const s=wait?0:Math.sin(c.d*4.4)*.55;c.J.legL.rotation.x=s;c.J.legR.rotation.x=-s;c.J.armL.rotation.x=-s;c.J.armR.rotation.x=s;c.J.armL.rotation.z=-.15;c.J.armR.rotation.z=.15}}
   junk.forEach((j,i)=>{if(j.wait&&(j.wait-=dt)<=0||Math.hypot(j.x-P.x,j.z-P.z)>85)junk[i]=j=litter();O.position.set(j.x,j.wait?-5:.3+.08*Math.sin(t*3+i),j.z);O.rotation.set(.5,t+i,0);O.updateMatrix();junkI.setMatrixAt(i,O.matrix)});junkI.instanceMatrix.needsUpdate=true;
   // mốc
@@ -199,7 +211,7 @@ function frame(dt){t+=dt;
     P.yaw=yaw;UI.minimap(W,P,[...folk.filter(f=>!f.cop).map(f=>({x:f.x,z:f.z,kind:'npc'})),...(g?[{x:g.x,z:g.z,kind:jb||run?'job':'quest'}]:[])],route)}}
   R.render(sc,cam)}
 function camera(dt){
-  const intro=!playing||trying,sm=cam.aspect<.8,D0=intro?(sm?6.6:5.4):13*zoom*(P.riding?1.15:1),e=intro?.16:pitch,ya=intro?0:yaw;
+  const intro=!playing||trying,sm=cam.aspect<.8,D0=intro?(sm?6.6:5.4):13*zoom*(big()?1.35:P.riding?1.15:1),e=intro?.16:pitch,ya=intro?0:yaw;
   const k=1-Math.exp(-dt*(intro?4:9));look.x+=(P.x-look.x)*k;look.z+=(P.z-look.z)*k;look.y+=((intro?.85:1.2)-look.y)*k;
   const dx=Math.sin(ya)*Math.cos(e),dy=Math.sin(e),dz=Math.cos(ya)*Math.cos(e);
   dist+=(D0-dist)*(1-Math.exp(-dt*3));
@@ -210,7 +222,7 @@ function camera(dt){
 /* ---------- vào game ---------- */
 function begin(){trying=false;lookKey=roomKey='';sync();free();yaw=0;playing=true;P.ry=0;document.activeElement?.blur?.()}
 UI.onPreview=l=>{trying=!!l;lookKey='';if(l)wear(l);else if(!RPG.s)wear(DATA.presets.def)};
-UI.init({onAction:act,onRide:ride,onEmote:emote,getMap:()=>W,
+UI.init({onAction:act,onRide:ride,onHail:hail,onEmote:emote,getMap:()=>W,
   onStart(p){if(p)RPG.new(p);else if(!RPG.load())return;const q=!p&&RPG.s.pos;P.x=q?q.x:S.start.x;P.z=q?q.z:S.start.z;watch.px=P.x;watch.pz=P.z;look.set(P.x,1.2,P.z);begin()}});
 RPG.on('toast',e=>UI.toast(e.text,e.kind));
 let slow=0,n=0,low=false,last=0;

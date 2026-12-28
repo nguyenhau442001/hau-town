@@ -15,6 +15,7 @@ The game is in Vietnamese, runs in the browser and is single player. Progress is
 | Move | WASD, arrow keys or click the ground | Joystick or tap the ground |
 | Talk, pick up | E | Action button |
 | Get on or off the bike | F | Bike button |
+| Book a ride | G | Phone button |
 | Jump | Space | Emote button |
 | Turn the camera | Drag | Drag |
 | Zoom | Mouse wheel | Pinch |

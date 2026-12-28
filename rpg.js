@@ -31,7 +31,7 @@ function cleanFace(f){const d=D.presets.def,o=isObj(f)?f:{},hex=(v,x)=>/^#[0-9a-
   return{hs:D.presets.hair.some(h=>h.hs===o.hs)?o.hs:d.hs,hair:hex(o.hair,d.hair),skin:hex(o.skin,d.skin),gl:o.gl===undefined?d.gl:o.gl?1:0}}
 function fresh(p){
   const c=clsOf(p.cls),s={v:VER,name:cleanName(p.name),cls:c.id,face:cleanFace(p.look),day:1,hour:8.5,money:200,energy:0,level:1,xp:0,points:0,stats:{...c.stats},aff:{},
-    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
+    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},xe:{own:['cu'],on:'cu'},visit:{},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
     q:{main:0,step:0,n:0,side:{}},flags:{},job:null,pos:null,buff:0,full:0,daily:{day:1,greet:[],chat:[],com:false,sell:false},hag:{},ev:{},evJob:0,law:{pts:12,warned:[],n:0,paid:0,day:0,beg:0,clean:0},count:{jobs:0,late:0,scrap:0,earned:0,sleep:0,kick:0,run:0}};
   NPC.forEach(n=>s.aff[n]=n=='chuTu'?8:5);s.energy=maxE(s);return s}
 /* dựng lại từ bản mới, chỉ nhận giá trị hợp lệ của bản lưu */
@@ -52,6 +52,7 @@ function sanitize(o){
   if(isObj(q.side))SIDE.forEach(d=>{const e=has(q.side,d.id)&&q.side[d.id];if(isObj(e))s.q.side[d.id]={step:int(e.step,0,d.steps.length-1,0),n:int(e.n,0,99,0),done:e.done===true}});
   for(const k in sub('flags'))if(FLAGS.has(k)&&o.flags[k]===true)s.flags[k]=true;
   const p=o.pos;if(isObj(p)&&isFinite(p.x)&&isFinite(p.z)&&typeof p.x=='number'&&typeof p.z=='number'){if(p.m===2)s.pos={x:clamp(p.x,-2000,2000),z:clamp(p.z,-2000,2000),m:2,cv:p.cv===true}}
+  {const x=sub('xe');s.xe.own=['cu',...ids(x.own,D.xe).filter(i=>i!='cu')];if(s.xe.own.includes(x.on))s.xe.on=x.on;Object.keys(D.places).forEach(k=>{const v=sub('visit')[k];if(isObj(v))s.visit[k]={n:int(v.n,0,99999,0),day:int(v.day,0,s.day,0),today:int(v.today,0,9,0)}})}
   s.buff=num(o.buff,0,s.day*24+s.hour+6,0);s.full=num(o.full,0,100,0);
   const d=sub('daily'),npcs=a=>Array.isArray(a)?NPC.filter(n=>a.includes(n)):[];if(d.day===s.day)s.daily={day:s.day,greet:npcs(d.greet),chat:npcs(d.chat),com:!!d.com,sell:!!d.sell,...(d.kick?{kick:true}:{}),...(d.run?{run:true}:{})};
   D.clothes.forEach(c=>{const h=has(sub('hag'),c.id)&&o.hag[c.id];if(!isObj(h)||h.day!==s.day)return;const fl=num(h.floor,Math.ceil(c.price*.6),c.price,c.price);
@@ -76,11 +77,12 @@ R.titleName=()=>R.s?titleOf(R.s).name:'';
 R.clock=()=>{const h=R.s?R.s.hour:0,m=Math.floor(h*60+1e-6);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 R.isRush=()=>{const h=R.s?R.s.hour:0;return h>=7&&h<9||h>=17&&h<19};
 R.look=()=>{const s=R.s;if(!s)return{...D.presets.def,...by(D.clothes,'ao_cu').look};const o={...s.face};['ao','toc','kinh','non'].forEach(k=>{const c=by(D.clothes,s.eq[k]);if(c)Object.assign(o,c.look)});return o};
-R.bikeLook=()=>{const b=R.s?R.s.bike:{own:[],paint:null},p=by(D.bike,b.paint);return{paint:p?p.paint:'#5b7fa6',box:b.own.includes('thung')}};
+R.bikeLook=()=>{const b=R.s?R.s.bike:{own:[],paint:null},p=by(D.bike,b.paint);const x=R.xe();return{kind:x.id,paint:p&&!x.car?p.paint:x.paint,box:!x.car&&b.own.includes('thung')}};
+R.xe=()=>by(D.xe,R.s?R.s.xe.on:'cu')||D.xe[0];
 R.speed=(riding,wet=rain)=>{const s=R.s;if(!s)return riding?9:5;const tired=s.energy<=0,slow=R.stuffed()?.88:1;
   if(!riding)return slow*(5+statOf(s,'theLuc')*.12)*(s.cls=='thethao'?1.15:1)*(tired?.7:1);
-  const b=s.bike.own,g=Math.min(1,(b.includes('lop')?.96:.84)+R.skillRank('tayLaiMua')*.03);
-  return Math.min(13,9+(b.includes('may1')?1.2:0)+(b.includes('may2')?1.8:0))*(wet?g:1)*(tired?.85:1)};
+  const b=s.bike.own,g=R.xe().car?1:Math.min(1,(b.includes('lop')?.96:.84)+R.skillRank('tayLaiMua')*.03);
+  return Math.min(14,9+R.xe().top+(R.xe().car?0:1)*((b.includes('may1')?1.2:0)+(b.includes('may2')?1.8:0)))*(wet?g:1)*(tired?.85:1)};
 
 /* ---------- cộng trừ ---------- */
 const canPay=n=>R.s.money>=n;
@@ -127,16 +129,16 @@ R.sleep=()=>{const s=R.s;if(!s)return{ok:false,text:''};const nap=s.hour>=5&&s.h
   s.count.sleep++;sfx('sleep');progress('sleep');if(!nap)event=rollEvent('sleep');changed();return{ok:true,nap,text,energy:s.energy,event}};
 
 /* ---------- mua sắm ---------- */
-const LIST={clothes:D.clothes,food:D.food,bike:D.bike,room:D.room};
+const LIST={clothes:D.clothes,food:D.food,bike:D.bike,xe:D.xe,room:D.room};
 R.foods=n=>D.food.filter(f=>!n||f.at.includes(n));
 R.discount=(kind,it)=>{if(typeof it=='string')it=by(LIST[kind]||[],it);if(!it)return 0;const s=R.s;let k=1;if(!s)return it.price;
   if(kind=='food')k-=(s.q.main>=5?.2:s.q.main>=4?.1:0);
   if(kind=='clothes')k-=(s.room.includes('tu')?.05:0)+(s.aff.coDieu>=60?.05:0);
-  if(kind=='bike')k-=(s.flags.giamXe?.1:0)+(s.aff.anhTai>=60?.05:0);
+  if(kind=='bike'||kind=='xe')k-=(s.flags.giamXe?.1:0)+(s.aff.anhTai>=60?.05:0);
   return Math.max(1,Math.round(it.price*k))};
 R.buy=(kind,id,price)=>{const s=R.s,it=s&&LIST[kind]&&by(LIST[kind],id),no=text=>{toast(text,'bad');return{ok:false,text,price:0}};
   if(!it||it.start)return no('Món này không có bán.');
-  const owned=kind=='clothes'?s.own.includes(id):kind=='bike'?s.bike.own.includes(id):kind=='room'?s.room.includes(id):(s.bag[id]||0)>=9;
+  const owned=kind=='clothes'?s.own.includes(id):kind=='bike'?s.bike.own.includes(id):kind=='xe'?s.xe.own.includes(id):kind=='room'?s.room.includes(id):(s.bag[id]||0)>=9;
   if(owned)return no(kind=='food'?'Bịch đồ ăn đầy rồi.':'Bạn có món này rồi.');
   if(it.need&&s.level<it.need)return no('Cần cấp '+it.need+' mới mua được.');
   if(it.req&&!s.bike.own.includes(it.req))return no('Phải làm "'+by(D.bike,it.req).name+'" trước.');
@@ -147,11 +149,13 @@ R.buy=(kind,id,price)=>{const s=R.s,it=s&&LIST[kind]&&by(LIST[kind],id),no=text=
   if(kind=='clothes'){s.own.push(id);s.eq[it.slot]=id;aff('coDieu',2);delete s.hag[id];clampE()}
   if(kind=='food')s.bag[id]=(s.bag[id]||0)+1;
   if(kind=='bike'){s.bike.own.push(id);if(it.kind=='son')s.bike.paint=id;aff('anhTai',2)}
+  if(kind=='xe'){s.xe.own.push(id);s.xe.on=id;aff('anhTai',4)}
   if(kind=='room')s.room.push(id);
   sfx('buy');const text='Đã mua '+it.name+' với giá '+R.vnd(p)+'.';toast(text,'good');refresh();changed();return{ok:true,text,price:p}};
 const clampE=()=>{R.s.energy=Math.min(R.s.energy,maxE(R.s)+12);tellE()};
 R.equip=id=>{const s=R.s,c=by(D.clothes,id),b=by(D.bike,id);if(!s)return{ok:false,on:false,text:''};
   if(b&&b.kind=='son'&&s.bike.own.includes(id)){s.bike.paint=s.bike.paint==id?null:id;changed();return{ok:true,on:!!s.bike.paint,text:s.bike.paint?'Đã đổi màu xe.':'Trả xe về màu cũ.'}}
+  if(s.xe.own.includes(id)){s.xe.on=id;changed();return{ok:true,on:true,text:'Từ giờ chạy '+by(D.xe,id).name+'.'}}
   if(!c||!s.own.includes(id))return{ok:false,on:false,text:'Bạn chưa có món này.'};
   const off=s.eq[c.slot]==id&&c.slot!='ao';s.eq[c.slot]=off?null:id;clampE();changed();return{ok:true,on:!off,text:(off?'Đã cởi ':'Đã mặc ')+c.name+'.'}};
 /* độ no 0..100: hai dĩa cơm liền là căng bụng, khoảng 3 tiếng mới ăn tiếp một dĩa được, nước thì vẫn uống được */
@@ -278,6 +282,30 @@ function rollEvent(on){const s=R.s,n=s.count.jobs;if(n-s.evJob<3||R.rand()>.3)re
 /* ---------- hội thoại ---------- */
 const mk=(npc,text,choices,name)=>({name:name||(npc?D.npcs[npc].name:''),npc:npc||null,text:say(text),choices});
 const bye=(label='Dạ, con đi đây')=>({label,kind:'bye',do:()=>null});
+/* ---------- đi học, đi làm, đi chơi, gọi xe ---------- */
+// tua giờ trong game; qua nửa đêm thì sang ngày mới như bình thường
+function skip(h){const s=R.s;s.full=Math.max(0,s.full-h*14);s.hour+=h;while(s.hour>=24){s.hour-=24;newDay()}}
+const openNow=p=>{const h=R.s.hour;return h>=p.open[0]&&h<p.open[1]||h+24<p.open[1]};
+const hh=h=>(h%24)+' giờ';
+R.place=id=>{const s=R.s,p=has(D.places,id)&&D.places[id];if(!s||!p)return null;const node=(t,c)=>mk(null,t,c,p.name),out=bye('Thôi, bữa khác');
+  if(s.job)return node('Đang cầm đơn của khách mà. Giao xong rồi hãy ghé.',[bye('Ừ, đi giao đã')]);
+  if(!openNow(p))return node('Cửa đóng rồi. Mở từ '+hh(p.open[0])+' tới '+hh(p.open[1])+'.',[bye('Bữa khác vậy')]);
+  const v=s.visit[id]??={n:0,day:0,today:0};if(v.day!=s.day){v.day=s.day;v.today=0}
+  const go=(o)=>()=>{if(!canPay(o.cost||0)||s.energy<(o.tire||0))return node('Giờ chưa được rồi.',[out]);if(o.cost)money(-o.cost);energy((o.up||0)-(o.tire||0));v.n++;v.today++;skip(o.h);const t=o.done();sfx(o.cost?'buy':'money');changed();const n=node(t,[bye('Về thôi')]);n.fade={text:R.clock(),sub:o.sub};return n};
+  const ch=(label,hint,o)=>({label,hint:!canPay(o.cost||0)?'Thiếu '+R.vnd(o.cost-s.money):s.energy<(o.tire||0)?'Mệt quá, cần '+o.tire+' năng lượng':hint,disabled:!canPay(o.cost||0)||s.energy<(o.tire||0),kind:o.kind||'quest',do:go(o)});
+  if(id=='truong'){if(v.today>=2)return node('Hôm nay học hai ca rồi. Chữ nó tràn ra ngoài bây giờ.',[bye('Mai học tiếp')]);
+    return node('Cô giáo người Quảng dạy giọng Mỹ. Vô lớp nghen? Học đủ 3 buổi là Lanh lợi +1.',[ch('Vô lớp','2 tiếng, 40k, 12 năng lượng',{cost:40,tire:12,h:2,sub:'Học bài...',done(){xp(14);let t=pick(['Hôm nay học "Where are you from". Cả lớp đồng thanh: Tân Bình!','Bạn đọc chữ "schedule" bốn kiểu, cô nói kiểu nào cũng dũng cảm.','Bài nghe nói về thời tiết London. Ngoài trời Sài Gòn 36 độ.']);if(v.n%3==0&&s.stats.lanhLoi<10){s.stats.lanhLoi++;t+=' Đủ 3 buổi, Lanh lợi +1!'}return t}}),out])}
+  if(id=='congty'){if(v.today)return node('Hôm nay làm rồi. Sếp nói về đi, đừng làm mấy bạn khác áp lực.',[bye('Mai gặp lại')]);
+    const pay=120+statOf(s,'lanhLoi')*8+statOf(s,'duyen')*4;return node('Công ty cần người làm nửa ngày: nhập liệu, họp, rồi họp về cuộc họp.',[ch('Vô làm','4 tiếng, 25 năng lượng, lương '+R.vnd(pay),{tire:25,h:4,kind:'job',sub:'Làm việc...',done(){money(pay);s.count.earned+=pay;xp(18);return pick(['Bạn nhập 400 dòng, trúng 399. Dòng còn lại là tên sếp.','Máy in kẹt giấy, bạn vỗ một cái nó chạy. Cả phòng gọi bạn là kỹ sư.','Họp hai tiếng, chốt được giờ họp tiếp theo.'])+' Nhận '+R.vnd(pay)+'.'}}),out])}
+  const kara=id=='karaoke',cost=kara?70:45,pals=NPC.filter(n=>n!=police&&(kara||n!='beNa')).sort((a,b)=>s.aff[b]-s.aff[a]).slice(0,6),two=[];for(let i=0;i<2&&pals.length;i++)two.push(pals.splice(Math.floor(R.rand()*pals.length)%pals.length,1)[0]);
+  const party=n=>kara?ch(n?'Rủ '+D.npcs[n].name+' đi hát':'Hát một mình',(n?'2 tiếng, ':'1 tiếng, ')+R.vnd(n?cost+30:cost)+', 8 năng lượng',{cost:n?cost+30:cost,tire:8,h:n?2:1,sub:'Hát cho đã...',done(){xp(n?14:8);if(n)aff(n,6);const w=n&&D.npcs[n].name;return n?pick([w+' giành micro từ bài đầu tới bài cuối. Máy chấm 98 điểm, tai bạn chấm khác.',w+' chọn bài buồn, hát xong cười hả hê.','Hai người song ca lệch nhau nửa nhịp mà không ai chịu nhường.']):'Bạn hát mười bài liền, chỉ có con thằn lằn vỗ tay.'}})
+    :ch(n?'Mời '+D.npcs[n].name+' uống nước':'Ngồi một mình',(n?'1 tiếng rưỡi, ':'1 tiếng, ')+R.vnd(n?cost*2:cost)+', +18 năng lượng',{cost:n?cost*2:cost,up:18,h:n?1.5:1,sub:'Ngồi máy lạnh...',done(){xp(n?10:6);if(n)aff(n,5);s.buff=absH(s)+3;const w=n&&D.npcs[n].name;return(n?pick([w+' chụp ly nước mười hai tấm rồi mới uống.',w+' khen ngon, xong hỏi: sao mắc bằng dĩa cơm vậy?']):pick(['Bạn ngồi góc cửa sổ, ngắm xe kẹt mà thấy bình yên lạ.','Bàn bên đang họp nhóm, bạn nghe ké được nguyên cái kế hoạch.']))+' Tỉnh táo 3 tiếng, Lanh lợi +1.'}});
+  return node(kara?'Phòng còn trống, máy lạnh mát rượi. Đi với ai đây?':'Quán đông mà thơm mùi trà. Ngồi với ai đây?',[...two.map(party),party(null),out])};
+const RPG_clock=()=>R.clock();
+/* gọi xe: kind 'may' hoặc 'oto' */
+R.fare=(dist,kind,o={})=>Math.round((kind=='oto'?15+dist*.07:8+dist*.04)*(o.rain?1.2:1)*(o.rush?1.15:1));
+R.hail=(dist,kind,o={})=>{const s=R.s,no=text=>{toast(text,'bad');return{ok:false,text}};if(!s||!(dist>=0))return{ok:false,text:''};if(s.job)return no('Đang cầm đơn của khách, giao xong rồi hãy gọi xe.');const p=R.fare(dist,kind,o);if(!canPay(p))return no('Còn thiếu '+R.vnd(p-s.money)+' tiền xe.');money(-p);skip(Math.min(1.2,.1+dist/700));changed();
+  return{ok:true,price:p,text:pick(kind=='oto'?['Bác tài mở nhạc bolero, máy lạnh số bốn.','Xe êm quá, bạn ngủ gục đúng khúc hay.']:['Anh tài xế hỏi: đi đường tắt nghen? Bạn chưa kịp trả lời.','Anh tài xế kể hết chuyện đời trong ba cái đèn đỏ.','Mũ bảo hiểm mượn hơi rộng, che luôn nửa mặt.'])}};
 const isPeer=n=>['anhLam','chiVy','anhTai','anhPhat','coDieu','beNa'].includes(n),byeFor=n=>bye(n=='beNa'?'Bái bai Na':isPeer(n)?'Thôi em đi nha':'Dạ, con đi đây');
 function chance(c){const s=R.s;return Math.round(clamp(50+(statOf(s,c.stat)-c.need)*15+R.skillRank('chemGio')*7+(c.aff?s.aff[c.aff]/5:0),10,95))}
 function scene(id,after){const s=R.s,c=D.scenes[id],alt=(c.alt||[]).find(a=>s.flags[a.flag]),npc=c.npc;

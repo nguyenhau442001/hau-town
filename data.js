@@ -68,6 +68,23 @@ DATA.food=[
   {id:'ca_phe',name:'Cà phê sữa đá',price:18,energy:14,fill:6,drink:1,at:['coBa'],buff:3,desc:'Tỉnh táo 3 giờ: Lanh lợi +1.'},
   {id:'bun_bo',name:'Tô bún bò đặc biệt',price:55,energy:80,fill:75,at:['chuTu'],desc:'Ăn xong khỏi ăn tối.'}
 ];
+/* xe chạy hằng ngày: tên nhại cho vui, không phải hãng thật. top: cộng tốc độ */
+DATA.xe=[
+  {id:'cu',name:'Xe cũ của ba',price:0,start:1,top:0,paint:'#5b7fa6',desc:'Nổ máy phải năn nỉ, nhưng chưa bỏ ai giữa đường.'},
+  {id:'wave',name:'Guây An Pha',price:260,need:2,top:.7,paint:'#c8433a',desc:'Uống xăng như uống trà đá. Cả nước ai cũng từng ngồi.'},
+  {id:'ab',name:'Ây Bì 125',price:620,need:4,top:1.3,paint:'#2b2f3d',desc:'Tay ga, có cốp, bật đèn là thấy mình trẻ ra.'},
+  {id:'vespa',name:'Vét Bà cổ điển',price:850,need:5,top:1,paint:'#8fd3c0',desc:'Chạy không lẹ nhất, mà đậu trước quán cà phê thì đẹp nhất.'},
+  {id:'sh',name:'Ét Hát 150',price:1300,need:6,top:2,paint:'#f4f1ea',desc:'Bà Hai thấy là hỏi: trúng số hả con?'},
+  {id:'camry',name:'Toi Ô Ta Cam Rì',price:2800,need:8,top:2.4,car:1,paint:'#e9ecf1',desc:'Ô tô. Mưa không ướt, khỏi đội mũ, nhưng hẻm nhỏ vô không lọt.'},
+  {id:'mec',name:'Mẹt Xê Đét',price:5200,need:10,top:3.2,car:1,paint:'#1d2029',desc:'Ô tô sang. Đi giao cơm tấm bằng xe này thì khách tưởng nhầm nhà.'}
+];
+/* chỗ đi học, đi làm, đi chơi. x,z: ước chừng, game tự lấy cửa nhà gần nhất. open: [mở, đóng) */
+DATA.places={
+  truong:{name:'Trung tâm Anh ngữ Hé Lô',sign:'Hé Lô',sub:'Anh ngữ',color:'#1b6fd0',x:100.6,z:-118.9,open:[7,21],desc:'Đi học: 2 tiếng, 40k'},
+  congty:{name:'Công ty Bao La',sign:'Bao La',sub:'Văn phòng',color:'#33415f',x:69.5,z:-240.9,open:[7,15],desc:'Đi làm: 4 tiếng, có lương'},
+  karaoke:{name:'Karaoke Hát Cho Đã',sign:'Hát Cho Đã',sub:'Karaoke',color:'#b3247e',x:-11.2,z:30.2,open:[11,26],desc:'Rủ hàng xóm đi hát'},
+  cafe:{name:'Cà phê Ka Ti Nắng',sign:'Ka Ti Nắng',sub:'Trà và cà phê',color:'#14616b',x:213.4,z:-194.3,open:[7,23],desc:'Ngồi máy lạnh, rủ bạn càng vui'}
+};
 DATA.bike=[
   {id:'lop',name:'Lốp gai bám đường',price:120,kind:'phu',desc:'Trời mưa chạy gần như trời ráo.'},
   {id:'may1',name:'Vệ sinh máy, thay nhớt',price:180,kind:'may',desc:'Xe chạy nhanh hơn 1,2.'},
