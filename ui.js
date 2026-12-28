@@ -17,7 +17,7 @@ const I={
   x:'<path d="m6 6 12 12M18 6 6 18"/>',back:'<path d="m14.500 5-7 7 7 7"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',ring:'<circle cx="12" cy="12" r="6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
   sun:'<circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19"/>',moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z" fill="currentColor"/>',
   rain:'<path d="M7 15a4.500 4.500 0 1 1 .8-8.900A5.500 5.500 0 0 1 18.300 8 3.600 3.600 0 0 1 17.500 15zM8 18.500l-1 3M13 18.500l-1 3M18 18.500l-1 3"/>',
-  phone:'<rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/>',car:'<path d="M3 16v-3.500l2-1 2-4.500h9l3 4.500 2 1V16z"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/>',
+  heart:'<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>',phone:'<rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/>',car:'<path d="M3 16v-3.500l2-1 2-4.500h9l3 4.500 2 1V16z"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/>',
   bike:'<circle cx="5.500" cy="17" r="3.500"/><circle cx="18.500" cy="17" r="3.500"/><path d="M9 17h6l3-7-2-4h-2.500M16 10l-4 2.500H4.500L6 9.500h5"/>',foot:'<circle cx="13" cy="4.500" r="2.200"/><path d="m9 21 2.500-6.500L8.500 12l1-4.500 4 .5 1.500 3 3.500 1M12 14l3.500 2.500L16 21M9.500 7.500 6 10v3"/>',
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.800 2.400 2.600 4 2.600s3-.8 4-2.600M9 9.200v.6M15 9.200v.6"/>',bed:'<path d="M3 19V6M3 15h18v4M21 15v-2.500a3 3 0 0 0-3-3h-7V15M7 12.300v0"/>'};
 const ic=n=>svg(I[n]);
@@ -94,7 +94,7 @@ function buildHud(){
         el.prompt=h('button.prompt',{hidden:true,onclick:()=>{sfx('tap');cfg.onAction?.()}},h('kbd',{'aria-hidden':'true'},'E'),el.pL=h('span')),
         el.emotes=h('div.emotes',{hidden:true,role:'group','aria-label':'Biểu cảm'},EM.map((m,i)=>h('button',{onclick:()=>{emote(m[0])}},h('kbd',{'aria-hidden':'true'},i+1),m[1]))),
         h('div',{},el.smile=h('button.round',{'aria-expanded':'false',onclick:()=>{const o=el.emotes.hidden;el.emotes.hidden=!o;el.smile.setAttribute('aria-expanded',o);sfx('tap')}},ic('smile'),'Chào'),
-          el.ride=h('button.round',{'aria-pressed':'false',onclick:()=>{sfx('tap');cfg.onRide?.()}},el.rI=h('span',ic('bike')),el.rL=h('span','Lên xe'),h('kbd',{'aria-hidden':'true'},'F')),h('button.round',{onclick:()=>{sfx('tap');cfg.onHail?.()}},h('span',ic('phone')),h('span','Gọi xe'),h('kbd',{'aria-hidden':'true'},'G'))))),
+          el.ride=h('button.round',{'aria-pressed':'false',onclick:()=>{sfx('tap');cfg.onRide?.()}},el.rI=h('span',ic('bike')),el.rL=h('span','Lên xe'),h('kbd',{'aria-hidden':'true'},'F')),h('button.round',{onclick:()=>{sfx('tap');cfg.onHail?.()}},h('span',ic('phone')),h('span','Điện thoại'),h('kbd',{'aria-hidden':'true'},'G'))))),
     el.toasts=h('div.toasts',{role:'status','aria-live':'polite'}));
   el.mini=c;(doc.getElementById('stage')||doc.body).append(ui);
   // cần điều khiển
@@ -227,7 +227,7 @@ const P={
 
   /* gọi xe: a.list=[{id,name,sub,dist}], a.go(id,kind) */
   hail(a){let kind='may',sel=null;return panel({name:'hail',view(){const o=a.now||{},s=S(),it=by(a.list,sel),f=i=>RPG.fare(i.dist,kind,o);
-    return{title:'Gọi xe Gờ Ráp',body:[h('div.row',{},[['may','Xe máy','bike'],['oto','Ô tô','car']].map(([k,l,i])=>h('button.btn'+(kind==k?'.main':''),{css:{flex:'1'},'data-f':'k-'+k,'aria-pressed':String(kind==k),onclick:()=>{kind=k;sfx('tap');render()}},ic(i),' '+l))),(o.rain||o.rush)&&h('p.sub',o.rain?'Trời mưa, giá cao hơn chút.':'Giờ cao điểm, giá cao hơn chút.'),
+    return{title:'Điện thoại, gọi xe Gờ Ráp',body:[a.date&&h('button.btn',{'data-f':'date',css:{width:'100%'},onclick:()=>{close();a.date()}},ic('heart'),' Mở app hẹn hò Quẹt Quẹt'),h('div.row',{},[['may','Xe máy','bike'],['oto','Ô tô','car']].map(([k,l,i])=>h('button.btn'+(kind==k?'.main':''),{css:{flex:'1'},'data-f':'k-'+k,'aria-pressed':String(kind==k),onclick:()=>{kind=k;sfx('tap');render()}},ic(i),' '+l))),(o.rain||o.rush)&&h('p.sub',o.rain?'Trời mưa, giá cao hơn chút.':'Giờ cao điểm, giá cao hơn chút.'),
       h('ul.list',{},a.list.map(i=>h('li',{},h('span.grow',{},h('strong',i.name),h('p.sub',i.sub)),h('button.btn'+(f(i)>s.money?'':'.main'),{'data-f':'g-'+i.id,disabled:f(i)>s.money,'aria-label':'Tới '+i.name+', '+vnd(f(i)),onclick:()=>{close();a.go(i.id,kind)}},vnd(f(i))))))]}}})},
 
   garage(a){let sel=null;const T={may:'Máy móc',phu:'Phụ tùng',son:'Màu sơn'};return panel({name:'garage',view(){const s=S(),b=s.bike,has=id=>b.own.includes(id),xe=by(DATA.xe,sel),it=by(DATA.bike,sel);
@@ -262,7 +262,7 @@ const P={
 
   settings(){return panel({name:'settings',tabs:true,cls:'tall',view(){const sw=(k,l,d,go)=>h('button.switch',{role:'switch','aria-checked':String(!!set[k]),'data-f':'sw-'+k,onclick:()=>{set[k]=!set[k];keep();go?.(set[k]);sfx('tap');render()}},h('span',l,h('small',d)),h('i'));
     return{title:'Cài đặt',body:[h('div',{},sw('sound','Âm thanh','Tiếng tiền rơi, lên cấp, bấm nút',on=>on&&wake()),sw('low','Đồ họa nhẹ','Bật khi máy nóng hoặc giật',on=>{cfg.getMap?.()?.setQuality?.(on);cfg.onSetting?.('low',on)})),
-      h('dl.keys',{},[[['W','A','S','D'],'Đi lại, hoặc bấm chuột lên đường'],[['E'],'Nói chuyện, nhặt đồ'],[['F'],'Lên, xuống xe'],[['G'],'Gọi xe chở đi'],[['Space'],'Nhảy'],[['1','2','3','4'],'Biểu cảm, hoặc chọn câu trả lời'],[['C','J','T','M'],'Nhân vật, nhiệm vụ, tủ đồ, bản đồ'],[['Esc'],'Đóng bảng']].flatMap(([k,l])=>[h('dt',k.map(x=>h('kbd',x))),h('dd',l)])),
+      h('dl.keys',{},[[['W','A','S','D'],'Đi lại, hoặc bấm chuột lên đường'],[['E'],'Nói chuyện, nhặt đồ'],[['F'],'Lên, xuống xe'],[['G'],'Điện thoại: gọi xe, hẹn hò'],[['Space'],'Nhảy'],[['1','2','3','4'],'Biểu cảm, hoặc chọn câu trả lời'],[['C','J','T','M'],'Nhân vật, nhiệm vụ, tủ đồ, bản đồ'],[['Esc'],'Đóng bảng']].flatMap(([k,l])=>[h('dt',k.map(x=>h('kbd',x))),h('dd',l)])),
       h('p.sub','Game tự lưu trên trình duyệt này. Xóa dữ liệu trình duyệt là mất bản lưu.'),
       h('button.btn',{css:{color:'var(--bad)'},'data-f':'reset',onclick:()=>confirmBox({title:'Chơi lại từ đầu?',text:'Tiền, đồ đạc, cấp độ và nhiệm vụ của '+(S()?.name||'bạn')+' sẽ mất hết, không lấy lại được.',yes:'Xóa, chơi lại',no:'Giữ lại',bad:true},()=>{RPG.reset();if(cfg.onReset)cfg.onReset();else location.reload()})},'Chơi lại từ đầu')]}}})}
 };

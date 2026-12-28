@@ -85,6 +85,15 @@ DATA.places={
   karaoke:{name:'Karaoke Hát Cho Đã',sign:'Hát Cho Đã',sub:'Karaoke',color:'#b3247e',x:-11.2,z:30.2,open:[11,26],desc:'Rủ hàng xóm đi hát'},
   cafe:{name:'Cà phê Ka Ti Nắng',sign:'Ka Ti Nắng',sub:'Trà và cà phê',color:'#14616b',x:213.4,z:-194.3,open:[7,23],desc:'Ngồi máy lạnh, rủ bạn càng vui'}
 };
+/* app hẹn hò: hồ sơ hư cấu, ai cũng là người lớn */
+DATA.crush=[
+  {id:'nhien',name:'An Nhiên',age:26,bio:'Thích mèo, ghét trễ hẹn. Hay đi trễ.',like:'nghe'},
+  {id:'khang',name:'Khang',age:28,bio:'Tập gym năm buổi một tuần, nhắc chuyện đó bảy lần một ngày.',like:'hoi'},
+  {id:'thu',name:'Minh Thư',age:27,bio:'Đọc sách, uống trà, tìm người biết im lặng đúng lúc.',like:'nghe'},
+  {id:'quan',name:'Quân',age:29,bio:'Nhiếp ảnh dạo. Chụp đồ ăn trước, ăn sau.',like:'gion'},
+  {id:'linh',name:'Diệu Linh',age:25,bio:'Cung Song Ngư. Nếu bạn hỏi lại cung gì thì thôi khỏi.',like:'hoi'},
+  {id:'bao',name:'Gia Bảo',age:27,bio:'Hướng nội, trừ lúc cầm micro.',like:'gion'}
+];
 DATA.bike=[
   {id:'lop',name:'Lốp gai bám đường',price:120,kind:'phu',desc:'Trời mưa chạy gần như trời ráo.'},
   {id:'may1',name:'Vệ sinh máy, thay nhớt',price:180,kind:'may',desc:'Xe chạy nhanh hơn 1,2.'},

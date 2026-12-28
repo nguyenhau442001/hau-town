@@ -31,7 +31,7 @@ function cleanFace(f){const d=D.presets.def,o=isObj(f)?f:{},hex=(v,x)=>/^#[0-9a-
   return{hs:D.presets.hair.some(h=>h.hs===o.hs)?o.hs:d.hs,hair:hex(o.hair,d.hair),skin:hex(o.skin,d.skin),gl:o.gl===undefined?d.gl:o.gl?1:0}}
 function fresh(p){
   const c=clsOf(p.cls),s={v:VER,name:cleanName(p.name),cls:c.id,face:cleanFace(p.look),day:1,hour:8.5,money:200,energy:0,level:1,xp:0,points:0,stats:{...c.stats},aff:{},
-    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},xe:{own:['cu'],on:'cu'},visit:{},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
+    own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},xe:{own:['cu'],on:'cu'},visit:{},love:{st:'',who:null,at:'',due:0,score:0,n:0,ghost:0,sad:false,day:0,swipe:0},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
     q:{main:0,step:0,n:0,side:{}},flags:{},job:null,pos:null,buff:0,full:0,daily:{day:1,greet:[],chat:[],com:false,sell:false},hag:{},ev:{},evJob:0,law:{pts:12,warned:[],n:0,paid:0,day:0,beg:0,clean:0},count:{jobs:0,late:0,scrap:0,earned:0,sleep:0,kick:0,run:0}};
   NPC.forEach(n=>s.aff[n]=n=='chuTu'?8:5);s.energy=maxE(s);return s}
 /* dựng lại từ bản mới, chỉ nhận giá trị hợp lệ của bản lưu */
@@ -53,6 +53,7 @@ function sanitize(o){
   for(const k in sub('flags'))if(FLAGS.has(k)&&o.flags[k]===true)s.flags[k]=true;
   const p=o.pos;if(isObj(p)&&isFinite(p.x)&&isFinite(p.z)&&typeof p.x=='number'&&typeof p.z=='number'){if(p.m===2)s.pos={x:clamp(p.x,-2000,2000),z:clamp(p.z,-2000,2000),m:2,cv:p.cv===true}}
   {const x=sub('xe');s.xe.own=['cu',...ids(x.own,D.xe).filter(i=>i!='cu')];if(s.xe.own.includes(x.on))s.xe.on=x.on;Object.keys(D.places).forEach(k=>{const v=sub('visit')[k];if(isObj(v))s.visit[k]={n:int(v.n,0,99999,0),day:int(v.day,0,s.day,0),today:int(v.today,0,9,0)}})}
+  {const l=sub('love'),w=by(D.crush,l.who),st=['hop','hen','cho','yeu'].includes(l.st)&&w?l.st:'';if(!(st=='hen'&&!['cafe','karaoke'].includes(l.at)))Object.assign(s.love,{st,who:st?w.id:null,at:st=='hen'?l.at:''});Object.assign(s.love,{due:num(l.due,0,s.day*24+s.hour+12,0),score:int(l.score,0,4,0),n:st?int(l.n,0,3,0):0,ghost:int(l.ghost,0,9999,0),sad:!!l.sad,day:int(l.day,0,s.day,0),swipe:int(l.swipe,0,9,0)})}
   s.buff=num(o.buff,0,s.day*24+s.hour+6,0);s.full=num(o.full,0,100,0);
   const d=sub('daily'),npcs=a=>Array.isArray(a)?NPC.filter(n=>a.includes(n)):[];if(d.day===s.day)s.daily={day:s.day,greet:npcs(d.greet),chat:npcs(d.chat),com:!!d.com,sell:!!d.sell,...(d.kick?{kick:true}:{}),...(d.run?{run:true}:{})};
   D.clothes.forEach(c=>{const h=has(sub('hag'),c.id)&&o.hag[c.id];if(!isObj(h)||h.day!==s.day)return;const fl=num(h.floor,Math.ceil(c.price*.6),c.price,c.price);
@@ -106,6 +107,7 @@ function sum(fx,cost){const o=[];let m=(fx&&fx.money||0)-(cost||0);if(m)o.push((
 /* ---------- thời gian ---------- */
 R.tick=(dt,e={})=>{const s=R.s;if(!s||!(dt>0))return;dt=Math.min(dt,5);rain=!!e.rain;bumpT=Math.max(0,bumpT-dt);
   s.full=Math.max(0,s.full-dt/HOUR*14);s.hour+=dt/HOUR;if(s.hour>=24){s.hour-=24;newDay()}
+  if(s.love.st=='cho'&&absH(s)>=s.love.due)reply();
   if(e.moving){const k=(1-.1*R.skillRank('daiSuc'))*(s.cls=='thethao'?.85:1)*(s.room.includes('cay')?.92:1);energy(-dt*(e.riding?.022:.055)*k)}
   else if(s.energy<maxE(s)*.25)energy(dt*.15); // đứng thở, không bao giờ kẹt ở 0
   if(s.job){s.job.left-=dt;if(s.job.left<-40)R.failJob()}
@@ -290,6 +292,7 @@ const hh=h=>(h%24)+' giờ';
 R.place=id=>{const s=R.s,p=has(D.places,id)&&D.places[id];if(!s||!p)return null;const node=(t,c)=>mk(null,t,c,p.name),out=bye('Thôi, bữa khác');
   if(s.job)return node('Đang cầm đơn của khách mà. Giao xong rồi hãy ghé.',[bye('Ừ, đi giao đã')]);
   if(!openNow(p))return node('Cửa đóng rồi. Mở từ '+hh(p.open[0])+' tới '+hh(p.open[1])+'.',[bye('Bữa khác vậy')]);
+  if(s.love.st=='hen'&&s.love.at==id)return date(p);
   const v=s.visit[id]??={n:0,day:0,today:0};if(v.day!=s.day){v.day=s.day;v.today=0}
   const go=(o)=>()=>{if(!canPay(o.cost||0)||s.energy<(o.tire||0))return node('Giờ chưa được rồi.',[out]);if(o.cost)money(-o.cost);energy((o.up||0)-(o.tire||0));v.n++;v.today++;skip(o.h);const t=o.done();sfx(o.cost?'buy':'money');changed();const n=node(t,[bye('Về thôi')]);n.fade={text:R.clock(),sub:o.sub};return n};
   const ch=(label,hint,o)=>({label,hint:!canPay(o.cost||0)?'Thiếu '+R.vnd(o.cost-s.money):s.energy<(o.tire||0)?'Mệt quá, cần '+o.tire+' năng lượng':hint,disabled:!canPay(o.cost||0)||s.energy<(o.tire||0),kind:o.kind||'quest',do:go(o)});
@@ -302,6 +305,26 @@ R.place=id=>{const s=R.s,p=has(D.places,id)&&D.places[id];if(!s||!p)return null;
     :ch(n?'Mời '+D.npcs[n].name+' uống nước':'Ngồi một mình',(n?'1 tiếng rưỡi, ':'1 tiếng, ')+R.vnd(n?cost*2:cost)+', +18 năng lượng',{cost:n?cost*2:cost,up:18,h:n?1.5:1,sub:'Ngồi máy lạnh...',done(){xp(n?10:6);if(n)aff(n,5);s.buff=absH(s)+3;const w=n&&D.npcs[n].name;return(n?pick([w+' chụp ly nước mười hai tấm rồi mới uống.',w+' khen ngon, xong hỏi: sao mắc bằng dĩa cơm vậy?']):pick(['Bạn ngồi góc cửa sổ, ngắm xe kẹt mà thấy bình yên lạ.','Bàn bên đang họp nhóm, bạn nghe ké được nguyên cái kế hoạch.']))+' Tỉnh táo 3 tiếng, Lanh lợi +1.'}});
   return node(kara?'Phòng còn trống, máy lạnh mát rượi. Đi với ai đây?':'Quán đông mà thơm mùi trà. Ngồi với ai đây?',[...two.map(party),party(null),out])};
 const RPG_clock=()=>R.clock();
+/* hẹn hò: quẹt, hợp, hẹn, đi, rồi chờ tin nhắn. Buổi đầu với ai cũng bị ghost; sau đó còn tùy duyên */
+const APP='Quẹt Quẹt',who=()=>by(D.crush,R.s.love.who);
+R.dating=()=>{const s=R.s,l=s.love,w=who(),n=(t,c)=>mk(null,t,c,APP),out=bye('Cất điện thoại');if(!s)return null;if(l.day!=s.day){l.day=s.day;l.swipe=0}
+  const at=id=>({label:'Hẹn ở '+D.places[id].name,hint:'Mở từ '+hh(D.places[id].open[0])+' tới '+hh(D.places[id].open[1])+', nhớ đem chừng 100k',kind:'quest',do:()=>{l.st='hen';l.at=id;changed();return n(w.name+': "Ok, vậy gặp ở '+D.places[id].name+' nha!" Tới nơi rồi bấm vô quán là gặp.',[bye('Đi thay đồ')])}}),drop={label:'Thôi, hủy hợp',kind:'bye',do:()=>{Object.assign(l,{st:'',who:null,n:0});changed();return n('Đã hủy hợp. Biển còn nhiều cá.',[bye('Ừ')])}};
+  if(l.st=='hop')return n((l.n?w.name+' muốn gặp lại bạn. ':'Hợp rồi! '+w.name+', '+w.age+' tuổi: "Chào bạn, ăn cơm chưa?" ')+'Hẹn ở đâu?',[at('cafe'),at('karaoke'),drop,out]);
+  if(l.st=='hen')return n('Bạn có hẹn với '+w.name+' ở '+D.places[l.at].name+'. Đừng để người ta chờ.',[drop,out]);
+  if(l.st=='cho')return n('Bạn: "Về tới nhà chưa?" Trạng thái: đã xem. Bạn: "Bữa nay vui ghê!" Trạng thái: đang gõ... rồi thôi.',[bye('Úp điện thoại xuống bàn')]);
+  if(l.st=='yeu')return n(w.name+': "Nhớ ăn uống đàng hoàng nha." Hai người đang quen nhau. App hỏi có muốn gỡ app không.',[{label:'Nhắn: đang nhớ nè',hint:l.swipe?'Hôm nay nhắn rồi':'+10 năng lượng',disabled:!!l.swipe,kind:'quest',do:()=>{l.swipe=1;energy(10);changed();return n(w.name+' thả tim liền trong một giây. Không ghost.',[bye('Cười một mình')])}},drop,out]);
+  if(l.swipe>=5)return n('Hết lượt quẹt hôm nay rồi. App khuyên bạn ra ngoài gặp người thật.'+(l.ghost?' Số lần bị ghost: '+l.ghost+'.':''),[out]);
+  const c=pick(D.crush);return n(c.name+', '+c.age+' tuổi. '+c.bio,[{label:'Quẹt phải',hint:'Còn '+(5-l.swipe)+' lượt hôm nay',kind:'quest',do:()=>{l.swipe++;const ok=R.rand()*100<45+statOf(s,'duyen')*4;if(!ok){changed();return n(c.name+' chưa quẹt lại. Có khi người ta bận rửa chén.',[{label:'Quẹt tiếp',kind:'quest',do:()=>R.dating()},out])}Object.assign(l,{st:'hop',who:c.id,n:0,score:0});sfx('level');changed();return R.dating()}},{label:'Quẹt trái',kind:'quest',do:()=>{l.swipe++;changed();return R.dating()}},out])};
+function date(p){const s=R.s,l=s.love,w=who(),cost=100,n=(t,c)=>mk(null,t,c,w.name);
+  if(!canPay(cost)||s.energy<8)return n(w.name+' nhắn đang tới. Mà bạn '+(canPay(cost)?'mệt quá rồi, cần 8 năng lượng.':'còn thiếu '+R.vnd(cost-s.money)+' để trả tiền nước cho đàng hoàng.'),[bye('Ra ngoài xoay xở đã')]);
+  const Q=[['"Bình thường rảnh bạn hay làm gì?"',{nghe:['Kể ngắn thôi, rồi hỏi lại bạn ấy','Bạn ấy kể một hơi mười phút, mắt sáng rỡ.'],hoi:['Hỏi: bạn đoán thử coi?','Bạn ấy đoán sai bét, hai đứa cười.'],gion:['Mình hay đếm lô cốt trên đường','Bạn ấy phì cười, suýt sặc nước.']}],['Phục vụ đem nhầm ly. Không khí hơi khựng.',{nghe:['Từ tốn đổi ly giúp bạn ấy','Bạn ấy nói: tinh tế ghê.'],hoi:['Hỏi bạn ấy muốn uống thử ly lạ không','Uống thử, dở, nhưng có chuyện để kể.'],gion:['Nói ly này chắc là định mệnh','Bạn ấy lắc đầu cười: sến quá!']}]];l.score=0;
+  const ask=(i,pre)=>{const[t,o]=Q[i];return n(pre+t,Object.entries(o).map(([k,[lb,re]])=>({label:lb,kind:'quest',do:()=>{const hit=k==w.like||l.n>0&&k=='nghe';l.score+=hit?2:1;return i<1?ask(1,re+' '):end(re+' ')}})))};
+  const end=pre=>{money(-Math.min(cost,s.money));energy(-8);skip(2);xp(16);l.st='cho';l.at='';l.n++;l.due=absH(s)+2+R.rand()*4;sfx('buy');changed();const e=n(pre+w.name+' vẫy tay: "Bữa nay vui thiệt! Về tới nhà nhắn mình nha."',[bye('Đi về mà lòng phơi phới')]);e.fade={text:R.clock(),sub:'Hai tiếng trôi cái vèo...'};return e};
+  return ask(0,(l.n?'Buổi hẹn thứ '+(l.n+1)+'. ':w.name+' tới trễ mười phút, đẹp hơn hình. '))}
+function reply(){const s=R.s,l=s.love,w=who(),ghosted=l.n<=1&&l.ghost==0||R.rand()*100<Math.max(20,78-l.score*9-statOf(s,'duyen')*3-(l.n-1)*15);
+  if(ghosted){l.ghost++;l.sad=true;const nm=w.name;Object.assign(l,{st:'',who:null,n:0});energy(-8);sfx('bad');toast(pick([nm+' đã xem tin nhắn. Rồi thôi. Bạn vừa bị ghost.','Ảnh đại diện của '+nm+' thành hình xám. Bạn vừa bị ghost.',nm+' đăng story đi Đà Lạt, tin nhắn của bạn vẫn "đã xem". Bị ghost rồi.'])+' Lần thứ '+l.ghost+'. Kể cô Ba hoặc chú Tư nghe cho nhẹ lòng.','bad')}
+  else if(l.n>=3){l.st='yeu';xp(40);sfx('level');toast(w.name+': "Mình quen nhau nha?" Không bị ghost, có người thương rồi!','good')}
+  else{l.st='hop';toast(w.name+' nhắn lại: "Bữa nào đi tiếp nha!" Mở điện thoại hẹn buổi thứ '+(l.n+1)+'.','good')}changed()}
 /* gọi xe: kind 'may' hoặc 'oto' */
 R.fare=(dist,kind,o={})=>Math.round((kind=='oto'?15+dist*.07:8+dist*.04)*(o.rain?1.2:1)*(o.rush?1.15:1));
 R.hail=(dist,kind,o={})=>{const s=R.s,no=text=>{toast(text,'bad');return{ok:false,text}};if(!s||!(dist>=0))return{ok:false,text:''};if(s.job)return no('Đang cầm đơn của khách, giao xong rồi hãy gọi xe.');const p=R.fare(dist,kind,o);if(!canPay(p))return no('Còn thiếu '+R.vnd(p-s.money)+' tiền xe.');money(-p);skip(Math.min(1.2,.1+dist/700));changed();
@@ -342,6 +365,7 @@ function hub(npc,text){const s=R.s,c=[],add=(label,hint,kind,f,disabled)=>c.push
   if(npc=='chuBayCa')add(s.scrap?'Con bán '+s.scrap+' món ve chai':'Chú có mua ve chai hông?',s.scrap?'Nhận '+R.vnd(scrapPrice(s.scrap)):'Bịch đang trống, lượm thêm đi','shop',()=>{const n=s.scrap,p=scrapPrice(n);if(!n)return back();s.scrap=0;money(p);if(!s.daily.sell){s.daily.sell=true;aff(npc,2)}return back('Cân rồi, '+R.vnd(p)+'. Kim cân đứng im nghen, không phải chú giữ đâu.')},!s.scrap);
   if(npc=='anhLam'){const l=s.law;add(l.pts?'Em muốn ôn lại luật':'Cho em thi lại bằng lái','Bằng lái còn '+l.pts+'/12 điểm. Đúng 2/3 câu được cộng điểm','quest',()=>quiz());add('Khu này hay phạt lỗi gì vậy anh?','Xem mức phạt','shop',()=>back(Object.values(D.law).map(w=>w.name+' '+R.vnd(w.fine)+(w.pts?', trừ '+w.pts+' điểm':'')).join('. ')+'. Lỗi đầu tiên anh chỉ nhắc.'))}
   if(npc=='chiVy')add('Đá vài trái đi chị','Bấm đúng lúc cầu rơi tới chân','job',()=>rain?back('Mưa vầy cầu ướt nhẹp, chờ tạnh đi em.'):{open:'kick'},s.energy<4);
+  if((npc=='coBa'||npc=='chuTu')&&s.love.sad)add('Con mới bị người ta ghost','Được an ủi, +12 năng lượng','quest',()=>{s.love.sad=false;energy(12);aff(npc,3);changed();return back(npc=='coBa'?pick(['Trời, vậy là nó mất phước chớ con mất gì. Uống ly trà đá cô mời, uống xong quên.','Cô bán cà phê hai mươi năm, thấy mấy đứa bị ghost ngồi đúng cái ghế đó. Đứa nào giờ cũng có đôi hết.']):pick(['Ghost là ma hả? Ở hẻm này chú chỉ sợ hết sườn, không sợ ma.','Buồn thì buồn, cơm vẫn phải ăn. Chú thêm cho miếng bì, khỏi tính tiền.']))});
   if(npc=='cuSau')add('Cụ bấm giờ cho con chạy','Một vòng hồ, '+R.runTime()+' giây, chạy bộ','job',()=>({open:'run'}),s.energy<6);
   if(!s.daily.chat.includes(npc))add(isPeer(npc)?'Tám chút coi':'Con ghé thăm chút thôi','Thân thiết +2','bye',()=>{daily(npc,'chat',2);return back()});
   c.push(byeFor(npc));return mk(npc,text||idle(npc),c)}
