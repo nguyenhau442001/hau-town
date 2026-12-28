@@ -74,9 +74,11 @@ const pt=new Map();let mv=0,pinch=0;const ray=new THREE.Raycaster(),floor=new TH
 cv.addEventListener('pointerdown',e=>{if(!pt.size)mv=0;pt.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const x=e.clientX-o[0],y=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
   if(pt.size==2){const[a,b]=[...pt.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)setZoom(zoom*pinch/l);pinch=l;mv=99}else{mv+=Math.abs(x)+Math.abs(y);if(mv>8){lookT=1.6;yaw-=x*.006;pitch=Math.max(.3,Math.min(1.2,pitch+y*.004))}}});
-const up=e=>{const had=pt.delete(e.pointerId);if(!had||e.type!='pointerup'||mv>8||pt.size||!playing||UI.busy())return;const r=cv.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const q=ray.ray.intersectPlane(floor,new THREE.Vector3());if(!q||Math.hypot(q.x-P.x,q.z-P.z)>45)return;
-  P.goal=[q.x,q.z];P.stuck=0;tap.position.set(q.x,.09,q.z);tap.visible=true};
+const up=e=>{const had=pt.delete(e.pointerId);if(!had||e.type!='pointerup'||mv>8||pt.size)return;tapAt(e.clientX,e.clientY)};
+function tapAt(cx,cy){if(!playing||UI.busy())return;const r=cv.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2),cam);const q=ray.ray.intersectPlane(floor,new THREE.Vector3());if(!q||Math.hypot(q.x-P.x,q.z-P.z)>45)return;
+  P.goal=[q.x,q.z];P.stuck=0;tap.position.set(q.x,.09,q.z);tap.visible=true}
+for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>e.preventDefault(),{passive:false});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const setZoom=z=>zoom=Math.max(.45,Math.min(1.7,z));cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(e.deltaY*.0012))},{passive:false});
 
@@ -162,6 +164,10 @@ function size(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)ret
 // lái xe: tiến là chạy thẳng theo đầu xe, trái phải là bẻ lái, kéo ngược là thắng rồi lùi. Có đích thì tự hướng về đích
 function steer(x,z,top,far,dt){const wet=rain>.4,m=(2.9-1.5*Math.min(1,Math.hypot(P.vx,P.vz)/12))*(big()?.72:1);let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
   if(P.goal){const d=turn(0,Math.atan2(x,z)-P.ry,1);w=Math.max(-m,Math.min(m,d*2.8));want=top*Math.min(1,Math.hypot(x,z))*(1-.6*Math.min(1,Math.abs(d)/1.3))*Math.max(.25,Math.min(1,far/5))}
+  // cần cảm ứng: đẩy hướng nào xe chạy hướng đó, kéo thẳng xuống là thắng rồi lùi
+  else if(UI.stick.on){const l=Math.min(1,Math.hypot(x,z));if(l>.15){if(z>0&&Math.abs(x)<z*.45)want=v>.5?0:-2.4*l;
+    else{const lane=z<0&&Math.abs(x)<-z*.22;let d=turn(0,yaw+Math.PI-(lane?0:Math.atan2(x,-z))-P.ry,1);if(lane&&v>1.5&&here.road&&here.dir&&!here.junction){let q=turn(0,Math.atan2(here.dir.x,here.dir.z)-P.ry,1);if(Math.abs(q)>Math.PI/2)q-=Math.sign(q)*Math.PI;if(Math.abs(q)<.35&&Math.abs(d)<.5)d=q}
+      w=Math.max(-m,Math.min(m,d*2.4));want=top*l*(1-.5*Math.min(1,Math.abs(d)/1.4))}}}
   else{const dz0=q=>Math.abs(q)<.2?0:Math.sign(q)*(Math.min(1,Math.abs(q))-.2)/.8,sx=dz0(x),sy=dz0(z);
     if(sy>0&&sy>=Math.abs(sx)*.6){want=v>.5?0:-2.4*sy;w=-sx*m*(v<-.1?-1:1)}else if(sx||sy){want=top*Math.max(-sy,Math.abs(sx)*.6)*(1-.3*Math.abs(sx));w=-sx*m}
     // thả lái: gần song song với đường thì tự nắn cho thẳng
@@ -169,14 +175,14 @@ function steer(x,z,top,far,dt){const wet=rain>.4,m=(2.9-1.5*Math.min(1,Math.hypo
   rate=want<=0&&v>.5&&want<v?(x||z?wet?3:4.5:1.2):want<v?3:wet?1.2:1.7;
   P.w+=(w-P.w)*(1-Math.exp(-dt*8));P.ry+=P.w*dt*Math.min(1,.35+Math.abs(v)/3);v+=(want-v)*(1-Math.exp(-dt*rate));if(!want&&Math.abs(v)<.12)v=0;P.vx=Math.sin(P.ry)*v;P.vz=Math.cos(P.ry)*v;
   // camera theo đuôi xe, trừ lúc người chơi đang tự xoay
-  lookT=Math.max(0,lookT-dt);if(!lookT&&v>.8)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*2.6*Math.min(1,v/4)))}
+  lookT=Math.max(0,lookT-dt);if(!lookT&&v>.8)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*(UI.stick.on?1.5:2.6)*Math.min(1,v/4)))}
 function move(dt){
   let x=0,z=0;const busy=!playing||UI.busy()||kick;if(busy){keys.clear();P.goal=null}else{for(const k of keys)if(DIR[k]){x+=DIR[k][0];z+=DIR[k][1]}x+=UI.stick.x;z+=UI.stick.y}
   let l=Math.hypot(x,z),far=9;if(l>.12&&P.riding)P.goal=null;else if(l>.12){P.goal=null;const s=Math.sin(yaw),c=Math.cos(yaw);[x,z]=[x*c+z*s,z*c-x*s];if(l>1){x/=l;z/=l}}
   else if(P.goal){x=P.goal[0]-P.x;z=P.goal[1]-P.z;l=Math.hypot(x,z);far=l;if(l<(P.riding?1.3:.35)){P.goal=null;x=z=0}else{const s=Math.min(1,l/1.2);x=x/l*s;z=z/l*s}}else x=z=0;
   if(!P.goal)tap.visible=false;
   P.stun=Math.max(0,P.stun-dt);bump=Math.max(0,bump-dt);const v=RPG.speed(P.riding,rain>.4)*(P.stun?.25:1),k=1-Math.exp(-dt*12);
-  if(P.riding)steer(x,z,v,far,dt);else{P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k}const sp=Math.hypot(P.vx,P.vz);
+  if(P.riding)steer(x,z,v,far,dt);else{lookT=Math.max(0,lookT-dt);if(UI.stick.on&&!lookT&&UI.stick.y<.35&&Math.hypot(P.vx,P.vz)>1.5)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*.6));P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k}const sp=Math.hypot(P.vx,P.vz);
   if(sp>.15){const m=step(P.vx*dt,P.vz*dt);if(m<.4){P.vx*=.6;P.vz*=.6;if(P.goal&&(P.stuck+=dt)>.6)P.goal=null}else P.stuck=0;if(!P.riding)P.ry=turn(P.ry,Math.atan2(P.vx,P.vz),1-Math.exp(-dt*10));if(P.act!='jump'){P.act='idle'}}
   const hard=playing?crash():0;if(P.riding&&hard>3&&!bump){bump=2.5;P.stun=.8;RPG.bump()}
   P.actT-=dt;if(P.actT<=0&&P.act!='idle')P.act='idle';return sp}
@@ -248,16 +254,25 @@ function camera(dt){
   cam.position.set(look.x+dx*dist,look.y+dy*dist,look.z+dz*dist);cam.lookAt(look)}
 
 /* ---------- vào game ---------- */
-function begin(){trying=false;lookKey=roomKey='';sync();free();yaw=0;playing=true;P.ry=0;document.activeElement?.blur?.()}
-UI.onPreview=l=>{trying=!!l;lookKey='';if(l)wear(l);else if(!RPG.s)wear(DATA.presets.def)};
-UI.init({onAction:act,onRide:ride,onHail:hail,onEmote:emote,getMap:()=>W,
-  onStart(p){if(p)RPG.new(p);else if(!RPG.load())return;const q=!p&&RPG.s.pos;P.x=q?q.x:S.start.x;P.z=q?q.z:S.start.z;watch.px=P.x;watch.pz=P.z;look.set(P.x,1.2,P.z);begin()}});
+// vào game thì nhìn về phía thoáng, ưu tiên phía có việc: đẩy cần lên là đi được ngay
+function open_(){const g=target();let b=0,m=-1;for(let i=0;i<24;i++){const a=i*Math.PI/12;let l=0;while(l<12&&!hit(P.x+Math.sin(a)*(l+.5),P.z+Math.cos(a)*(l+.5),.5))l+=.5;const s=l+(g&&l>3?4*Math.cos(a-Math.atan2(g.x-P.x,g.z-P.z)):0);if(s>m){m=s;b=a}}return b}
+function begin(){trying=false;lookKey=roomKey='';sync();free();P.riding=false;setBike();bike.visible=false;P.vx=P.vz=0;P.goal=null;P.ry=open_();yaw=P.ry+Math.PI;playing=true;mark();navigator.storage?.persist?.()?.catch?.(()=>{});document.activeElement?.blur?.()}
+UI.onPreview=l=>{trying=!!l;lookKey='';if(l)wear(l);else if(!RPG.s)wear(firstLook())};
+// thoát ra, chuyển app hay tắt máy là lưu liền; máy yếu tự tải lại trang thì chơi tiếp luôn, khỏi về màn hình đầu
+const ON='tbtb-dang-choi',old=RPG.peek(),firstLook=()=>{const s=old;if(!s)return DATA.presets.def;const o={...s.face};for(const k of['ao','toc','kinh','non']){const c=DATA.clothes.find(c=>c.id==s.eq[k]);if(c)Object.assign(o,c.look)}return o};
+const mark=()=>{try{sessionStorage.setItem(ON,String(Date.now()))}catch(e){}};setInterval(()=>{if(playing&&!document.hidden)mark()},20000);
+const keepNow=()=>{if(!playing||!RPG.s)return;RPG.s.pos={x:P.x,z:P.z,m:2,cv:zone()};if(RPG.save())mark()};
+addEventListener('pagehide',keepNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepNow()});
+let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;keepNow();const back=()=>setTimeout(()=>{if(lost&&!document.hidden)location.reload()},1500);document.hidden?document.addEventListener('visibilitychange',back):back()});cv.addEventListener('webglcontextrestored',()=>{lost=false});
+UI.init({onAction:act,onTap:tapAt,onRide:ride,onHail:hail,onEmote:emote,getMap:()=>W,
+  onStart(p){if(p)RPG.new(p);else if(!RPG.load()&&!RPG.s)return;const q=!p&&RPG.s.pos;P.x=q?q.x:S.start.x;P.z=q?q.z:S.start.z;watch.px=P.x;watch.pz=P.z;look.set(P.x,1.2,P.z);begin()}});
 RPG.on('toast',e=>UI.toast(e.text,e.kind));
 let slow=0,n=0,low=false,last=0;
 function adapt(dt){if(document.hidden||low)return;n++;slow+=dt;if(n<90)return;if(slow/n>.03){if(ratio>1){ratio=1;R.setPixelRatio(1);size()}else{low=true;W.setQuality(true)}}n=slow=0}
 new ResizeObserver(size).observe(stage);size();
-wear(DATA.presets.def);free();
-UI.start(RPG.hasSave());
+wear(firstLook());free();
+let now=0;try{now=+sessionStorage.getItem(ON)||0;sessionStorage.removeItem(ON)}catch(e){}
+UI.start(old,Date.now()-now<18e5);
 R.setAnimationLoop(ms=>{const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw<.5)adapt(raw);frame(dt)});
 window.__game={pathLen,P,W,R,sc,cam,folk,frame,hit,watch,wait,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 })();

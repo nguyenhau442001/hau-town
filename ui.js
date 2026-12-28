@@ -70,7 +70,7 @@ let uid=0;
 
 /* ---------- trạng thái chung ---------- */
 let cfg={},ui,el={},modal=null,veil=null,fading=false,lastP=null,lastM=[],cur=null,talkEnd=null,back=null,curName='';
-const stick={x:0,y:0},cache=new Map();
+const stick={x:0,y:0,on:false},cache=new Map();
 const diff=(k,v,fn)=>{if(cache.get(k)!==v){cache.set(k,v);fn(v)}};
 const busy=()=>!!(modal||veil||fading||cur);
 const flag=()=>{ui.classList.toggle('busy',busy());ui.classList.toggle('panelled',!!modal&&modal.classList.contains('panel'));if(busy()){el.emotes.hidden=true;el.smile.setAttribute('aria-expanded','false');drop()}};
@@ -89,19 +89,25 @@ function buildHud(){
         el.quest=h('button.quest',{hidden:true,onclick:()=>open('journal')},el.qT=h('strong'),el.qP=h('em'),el.qX=h('span'))),
       h('div.tr',{},h('button.mini',{onclick:()=>open('map'),'aria-label':'Mở bản đồ'},c),el.place=h('div.place',{hidden:true}),el.clock=h('div.clock',{},el.cI=h('span'),el.cT=h('b'),el.cP=h('span'),el.cD=h('strong'),el.cR=h('small')),el.rush=h('div.rush',{hidden:true},'Giờ cao điểm')),el.light=h('div.light',{hidden:true},el.liN=h('b'),el.liT=h('span')),
       el.dock=h('div.dock',{role:'group','aria-label':'Sổ tay'},db('user','stats','Nhân vật','C'),db('book','journal','Nhiệm vụ','J'),db('shirt','wardrobe','Tủ đồ','T'),db('map','map','Bản đồ','M'),db('gear','settings','Cài đặt','Esc')),
-      el.stick=h('div.stick',{'aria-hidden':'true'},el.knob=h('i')),
+      el.pad=h('div.pad',{'aria-hidden':'true'}),el.stick=h('div.stick',{'aria-hidden':'true'},el.knob=h('i')),
       h('div.acts',{},
         el.prompt=h('button.prompt',{hidden:true,onclick:()=>{sfx('tap');cfg.onAction?.()}},h('kbd',{'aria-hidden':'true'},'E'),el.pL=h('span')),
         el.emotes=h('div.emotes',{hidden:true,role:'group','aria-label':'Biểu cảm'},EM.map((m,i)=>h('button',{onclick:()=>{emote(m[0])}},h('kbd',{'aria-hidden':'true'},i+1),m[1]))),
         h('div',{},el.smile=h('button.round',{'aria-expanded':'false',onclick:()=>{const o=el.emotes.hidden;el.emotes.hidden=!o;el.smile.setAttribute('aria-expanded',o);sfx('tap')}},ic('smile'),'Chào'),
-          el.ride=h('button.round',{'aria-pressed':'false',onclick:()=>{sfx('tap');cfg.onRide?.()}},el.rI=h('span',ic('bike')),el.rL=h('span','Lên xe'),h('kbd',{'aria-hidden':'true'},'F')),h('button.round',{onclick:()=>{sfx('tap');cfg.onHail?.()}},h('span',ic('phone')),h('span','Điện thoại'),h('kbd',{'aria-hidden':'true'},'G'))))),
+          el.ride=h('button.round',{'aria-pressed':'false',onclick:()=>{sfx('tap');cfg.onRide?.()}},el.rI=h('span',ic('bike')),el.rL=h('span','Lên xe'),h('kbd',{'aria-hidden':'true'},'F')),h('button.round',{onclick:()=>{sfx('tap');cfg.onHail?.()}},h('span',ic('phone')),h('span.fit','Điện thoại'),h('kbd',{'aria-hidden':'true'},'G'))))),
     el.toasts=h('div.toasts',{role:'status','aria-live':'polite'}));
   el.mini=c;(doc.getElementById('stage')||doc.body).append(ui);
   // cần điều khiển
-  let id=null;const mv=e=>{const r=el.stick.getBoundingClientRect(),R=r.width/2-24;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;el.knob.style.transform=`translate(${x*R}px,${y*R}px)`};
-  drop=()=>{id=null;stick.x=stick.y=0;el.knob.style.transform=''};
-  el.stick.addEventListener('pointerdown',e=>{if(id!=null||busy())return;id=e.pointerId;try{el.stick.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});
-  el.stick.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});for(const t of['pointerup','pointercancel','lostpointercapture'])el.stick.addEventListener(t,e=>{if(e.pointerId===id)drop()});addEventListener('blur',()=>drop());
+  // chạm đâu ở góc trái dưới thì cần nằm ở đó; chạm nhẹ rồi thả thì coi như bấm xuống đường
+  let id=null,c0=[0,0],p0=[0,0],moved=false;const R=()=>el.stick.offsetWidth/2-24,mv=e=>{let x=(e.clientX-c0[0])/R(),y=(e.clientY-c0[1])/R();const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>7)moved=true;stick.x=x;stick.y=y;el.knob.style.transform=`translate(${x*R()}px,${y*R()}px)`};
+  drop=()=>{id=null;stick.on=false;stick.x=stick.y=0;el.knob.style.transform=el.stick.style.transform='';el.stick.classList.remove('on')};
+  const down=e=>{if(id!=null||busy())return;id=e.pointerId;const t=e.currentTarget;try{t.setPointerCapture(id)}catch(x){}el.stick.style.transform='';const r=el.stick.getBoundingClientRect(),w=r.width/2,cx=r.left+w,cy=r.top+w;p0=[e.clientX,e.clientY];
+    if(Math.hypot(e.clientX-cx,e.clientY-cy)<=w){c0=[cx,cy];moved=true}else{c0=[Math.max(w+6,e.clientX),Math.min(innerHeight-w-6,e.clientY)];moved=false;el.stick.style.transform=`translate(${c0[0]-cx}px,${c0[1]-cy}px)`}
+    stick.on=true;el.stick.classList.add('on');mv(e);e.preventDefault()};
+  for(const t of[el.stick,el.pad]){t.addEventListener('pointerdown',down);t.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])t.addEventListener(n,e=>{if(e.pointerId!==id)return;const tap=n=='pointerup'&&!moved;drop();if(tap)cfg.onTap?.(e.clientX,e.clientY)});
+    // iPhone: giữ lâu sẽ bôi chọn chữ rồi cướp mất ngón tay, nên chặn từ gốc
+    for(const n of['touchstart','touchmove'])t.addEventListener(n,e=>e.preventDefault(),{passive:false})}
+  addEventListener('blur',()=>drop());for(const n of['gesturestart','contextmenu'])doc.addEventListener(n,e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()});
   const touch=()=>root.classList.add('touch');if(matchMedia('(pointer:coarse)').matches)touch();else addEventListener('touchstart',touch,{once:true,passive:true});
 }
 let drop=()=>{};
@@ -263,7 +269,7 @@ const P={
   settings(){return panel({name:'settings',tabs:true,cls:'tall',view(){const sw=(k,l,d,go)=>h('button.switch',{role:'switch','aria-checked':String(!!set[k]),'data-f':'sw-'+k,onclick:()=>{set[k]=!set[k];keep();go?.(set[k]);sfx('tap');render()}},h('span',l,h('small',d)),h('i'));
     return{title:'Cài đặt',body:[h('div',{},sw('sound','Âm thanh','Tiếng tiền rơi, lên cấp, bấm nút',on=>on&&wake()),sw('low','Đồ họa nhẹ','Bật khi máy nóng hoặc giật',on=>{cfg.getMap?.()?.setQuality?.(on);cfg.onSetting?.('low',on)})),
       h('dl.keys',{},[[['W','A','S','D'],'Đi lại, hoặc bấm chuột lên đường'],[['E'],'Nói chuyện, nhặt đồ'],[['F'],'Lên, xuống xe'],[['G'],'Điện thoại: gọi xe, hẹn hò'],[['Space'],'Nhảy'],[['1','2','3','4'],'Biểu cảm, hoặc chọn câu trả lời'],[['C','J','T','M'],'Nhân vật, nhiệm vụ, tủ đồ, bản đồ'],[['Esc'],'Đóng bảng']].flatMap(([k,l])=>[h('dt',k.map(x=>h('kbd',x))),h('dd',l)])),
-      h('p.sub','Game tự lưu trên trình duyệt này. Xóa dữ liệu trình duyệt là mất bản lưu.'),
+      h('section',{},h('h3','Bản lưu'),h('p.sub',RPG.canSave()?'Game tự lưu liên tục trên trình duyệt này. Xóa dữ liệu trình duyệt là mất, nên thỉnh thoảng cất một mã lưu.':'Trình duyệt này không cho lưu, thoát ra là mất. Chép mã lưu trước khi nghỉ.'),h('button.btn',{'data-f':'code',onclick:()=>{modal.remove();codeBox(()=>open('settings'),()=>{cache.clear();cfg.onStart?.(null)})}},'Mã lưu')),
       h('button.btn',{css:{color:'var(--bad)'},'data-f':'reset',onclick:()=>confirmBox({title:'Chơi lại từ đầu?',text:'Tiền, đồ đạc, cấp độ và nhiệm vụ của '+(S()?.name||'bạn')+' sẽ mất hết, không lấy lại được.',yes:'Xóa, chơi lại',no:'Giữ lại',bad:true},()=>{RPG.reset();if(cfg.onReset)cfg.onReset();else location.reload()})},'Chơi lại từ đầu')]}}})}
 };
 const energyRow=()=>{const s=S(),m=RPG.maxEnergy();return h('div.en',{class:s.energy<m*.2?'low':'',css:{'font-size':'15px'}},ic('bolt'),h('span.bar',{},h('i',{css:{transform:`scaleX(${pct(s.energy/m)})`}})),'Năng lượng '+Math.round(s.energy)+'/'+m)};
@@ -287,21 +293,30 @@ function drawMap(c,w){const m=w.mapCanvas,dpr=Math.min(2,devicePixelRatio||1),g=
   c.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...loc(e))};paint();return{in:()=>zoom(1.5),out:()=>zoom(1/1.5),home(){home();paint()}}}
 
 /* ---------- màn hình đầu, tạo nhân vật ---------- */
-function start(hasSave){ui.classList.add('titled');const leave=p=>{modal?.remove();modal=null;ui.classList.remove('titled');flag();doc.activeElement?.blur?.();cache.clear();cfg.onStart?.(p)};
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\/|MicroMessenger/i.test(navigator.userAgent);
+function start(old,now){const hasSave=!!old;ui.classList.add('titled');const leave=p=>{modal?.remove();modal=null;ui.classList.remove('titled');flag();doc.activeElement?.blur?.();cache.clear();cfg.onStart?.(p);if(!RPG.canSave())toast('Trình duyệt này không cho lưu game, chắc đang ở chế độ ẩn danh. Thoát ra là mất. Vô Cài đặt chép mã lưu để giữ lại.','bad')};
+  if(hasSave&&now)return leave(null);
   const home=()=>{modal?.remove();const fresh=()=>create(home,leave);
     modal=h('div.title',{role:'dialog','aria-label':'Màn hình chính'},h('div.sign',{},h('h1',{},h('span','Tân Binh '),h('span','Tân Bình')),h('p','Hai trăm ngàn, một chiếc xe cà tàng và một phòng trọ trong hẻm.')),
-      h('div.menu',{},hasSave&&h('button.btn.main',{onclick:()=>leave(null)},'Chơi tiếp'),h('button.btn',{class:hasSave?'':'main',onclick:()=>hasSave?confirmBox({title:'Bắt đầu lại?',text:'Bản lưu cũ sẽ bị thay bằng nhân vật mới ngay khi bạn bấm vô hẻm.',yes:'Tạo nhân vật mới',no:'Giữ bản cũ'},fresh):fresh()},hasSave?'Chơi mới':'Dọn vô hẻm')));
+      h('div.menu',{},hasSave&&h('button.btn.main',{onclick:()=>leave(null)},h('span.go',{},'Chơi tiếp',h('small',old.name+', ngày thứ '+old.day+', cấp '+old.level+', '+vnd(old.money)))),h('button.btn',{class:hasSave?'':'main',onclick:()=>hasSave?confirmBox({title:'Bắt đầu lại?',text:'Bản lưu cũ sẽ bị thay bằng nhân vật mới ngay khi bạn bấm vô hẻm.',yes:'Tạo nhân vật mới',no:'Giữ bản cũ'},fresh):fresh()},hasSave?'Chơi mới':'Dọn vô hẻm'),h('button.btn.slim',{onclick:()=>{modal.remove();codeBox(home,()=>leave(null))}},'Tôi có mã lưu'),inApp&&h('p.note','Bạn đang mở trong ứng dụng khác nên bản lưu dễ mất. Bấm nút ba chấm, chọn mở bằng Safari hoặc Chrome để chơi lâu dài.')));
     ui.append(modal);flag();modal.querySelector('button').focus()};home()}
-function create(home,leave){modal?.remove();const R=DATA.presets,d=R.def||{},pickR=a=>a[Math.floor(Math.random()*a.length)];let name='',cls=R.classes[0].id,L={hs:d.hs??R.hair[0].hs,hair:d.hair??R.hairColor[0].hex,skin:d.skin??R.skin[0].hex,gl:d.gl??0};
+/* chép mã ra, dán mã vô */
+function codeBox(back,done){let txt='',err='';const mine=RPG.pack();const copy=async()=>{const a=modal.querySelector('#mine');let ok=false;try{await navigator.clipboard.writeText(mine);ok=true}catch(e){a.focus();a.select();try{ok=doc.execCommand('copy')}catch(x){}}toast(ok?'Đã chép mã. Dán vô ghi chú hoặc gửi cho chính mình để cất.':'Chưa chép được. Bạn giữ vô ô mã rồi chọn Sao chép.',ok?'good':'bad')};
+  const inp=h('textarea',{id:'maLuu',rows:4,autocomplete:'off',spellcheck:'false',placeholder:'TB1...','data-f':'ma',oninput:e=>txt=e.target.value});
+  const use=()=>{if(!RPG.unpack(txt)){err='Mã này chưa đúng. Chép lại nguyên dòng, bắt đầu bằng TB1.';sfx('bad');return render()}modal?.remove();modal=null;flag();done();toast('Đã mở bản lưu của '+S().name+'.','good')};
+  panel({name:'code',onX:back,view:()=>({title:'Mã lưu',body:[mine&&h('div.field',{},h('label',{for:'mine'},'Mã của bạn'),h('p.sub','Cất mã này để chơi tiếp trên máy khác, hoặc khi trình duyệt bị xóa dữ liệu.'),h('textarea',{id:'mine',rows:3,readonly:true},mine),h('button.btn.main',{'data-f':'chep',onclick:copy},'Chép mã')),
+    h('div.field',{},h('label',{for:'maLuu'},'Dán mã để chơi tiếp'),mine&&h('p.sub','Nhân vật đang chơi sẽ bị thay bằng nhân vật trong mã.'),inp,err&&h('p.err',{role:'alert'},err),h('button.btn',{'data-f':'dung',onclick:use},'Dùng mã này'))]})}).querySelector('h2').focus()}
+function create(home,leave){modal?.remove();const R=DATA.presets,d=R.def||{},pickR=a=>a[Math.floor(Math.random()*a.length)];let name='',sex='',hairSet=false,cls=R.classes[0].id,L={hs:d.hs??R.hair[0].hs,hair:d.hair??R.hairColor[0].hex,skin:d.skin??R.skin[0].hex,gl:d.gl??0};
   const base=DATA.clothes.find(c=>c.start)?.look||{},show=()=>preview({...base,...L});
-  const radio=(label,wrap,list,val,on,kid)=>h('div.field',{},h('label',{},label),h('div.'+wrap,{role:'radiogroup','aria-label':label,onkeydown:e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=(list.findIndex(o=>o[0]==val())+k+list.length)%list.length;on(list[i][0]);render();ui.querySelectorAll(`[data-g="${label}"]`)[i].focus()}},list.map((o,i)=>h('button',{role:'radio','aria-checked':String(o[0]==val()),'data-g':label,'data-f':label+i,tabindex:o[0]==val()?0:-1,...(o[2]||{}),onclick:()=>{on(o[0]);sfx('tap');render()}},kid?kid(o,i):o[1]))));
+  const radio=(label,wrap,list,val,on,kid)=>h('div.field',{},h('label',{},label),h('div.'+wrap,{role:'radiogroup','aria-label':label,onkeydown:e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=(list.findIndex(o=>o[0]==val())+k+list.length)%list.length;on(list[i][0]);render();ui.querySelectorAll(`[data-g="${label}"]`)[i].focus()}},list.map((o,i)=>h('button',{role:'radio','aria-checked':String(o[0]==val()),'data-g':label,'data-f':label+i,tabindex:o[0]==val()||!i&&!list.some(q=>q[0]==val())?0:-1,...(o[2]||{}),onclick:()=>{on(o[0]);sfx('tap');render()}},kid?kid(o,i):o[1]))));
   const inp=h('input',{type:'text',id:'pcName',maxlength:16,autocomplete:'off',spellcheck:'false',placeholder:'Tân binh',enterkeyhint:'done','data-f':'name',oninput:e=>name=e.target.value,onkeydown:e=>{if(e.key=='Enter')inp.blur()}});
-  const upd=k=>v=>{L[k]=v;show()},go=()=>{const n=[...name.trim().replace(/\s+/g,' ')].slice(0,16).join('')||'Tân binh';leave({name:n,cls,look:{...L}})};
+  const upd=k=>v=>{L[k]=v;show()},go=()=>{const n=[...name.trim().replace(/\s+/g,' ')].slice(0,16).join('')||'Tân binh';leave({name:n,sex,cls,look:{...L}})};
   const sw=a=>a.map(o=>[o.hex,'',{'aria-label':o.name,title:o.name,css:{'--c':o.hex}}]);
   const box=panel({name:'create',onX:()=>{preview(null);home()},view:()=>({title:'Bạn là ai?',body:[h('div.field',{},h('label',{for:'pcName'},'Tên nhân vật'),inp),
+      radio('Giới tính','chips',[['nam','Nam'],['nu','Nữ']],()=>sex,v=>{sex=v;if(!hairSet){L.hs=v=='nu'?'long':'short';show()}}),
       radio('Trước đây bạn làm gì?','cls',R.classes.map(c=>[c.id,c]),()=>cls,v=>cls=v,o=>[h('strong',o[1].name),h('span.sub',o[1].desc),h('span.tags',{},Object.entries(o[1].stats||{}).map(([k,v])=>h('span.tag',statName(k)+' '+v))),o[1].perk&&h('span.sub',o[1].perk)]),
-      radio('Kiểu tóc','chips',R.hair.map(o=>[o.hs,o.name]),()=>L.hs,upd('hs')),radio('Màu tóc','swatches',sw(R.hairColor),()=>L.hair,upd('hair'),()=>''),radio('Màu da','swatches',sw(R.skin),()=>L.skin,upd('skin'),()=>''),radio('Kính','chips',R.glasses.map(o=>[o.gl,o.name]),()=>L.gl,upd('gl'))],
-    foot:h('div.row',{},h('button.btn',{'data-f':'rnd',onclick:()=>{L={hs:pickR(R.hair).hs,hair:pickR(R.hairColor).hex,skin:pickR(R.skin).hex,gl:pickR(R.glasses).gl};sfx('pick');show();render()}},'Đổi đại'),h('button.btn.main',{'data-f':'go',onclick:go},'Vô hẻm thôi'))})});
+      radio('Kiểu tóc','chips',R.hair.map(o=>[o.hs,o.name]),()=>L.hs,v=>{hairSet=true;upd('hs')(v)}),radio('Màu tóc','swatches',sw(R.hairColor),()=>L.hair,upd('hair'),()=>''),radio('Màu da','swatches',sw(R.skin),()=>L.skin,upd('skin'),()=>''),radio('Kính','chips',R.glasses.map(o=>[o.gl,o.name]),()=>L.gl,upd('gl'))],
+    foot:h('div.row',{},h('button.btn',{'data-f':'rnd',onclick:()=>{hairSet=true;L={hs:pickR(R.hair).hs,hair:pickR(R.hairColor).hex,skin:pickR(R.skin).hex,gl:pickR(R.glasses).gl};sfx('pick');show();render()}},'Đổi đại'),h('button.btn.main',{'data-f':'go',onclick:go},'Vô hẻm thôi'))})});
   show();box.querySelector('h2').focus()}
 
 /* ---------- bàn phím ---------- */
