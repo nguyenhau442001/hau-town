@@ -53,6 +53,7 @@ kbd{font:700 12px/1 "Baloo 2",system-ui,sans-serif;min-width:20px;height:20px;pa
 .clock{min-height:36px;padding:2px 12px;border-radius:18px;background:var(--sign);color:#fff;box-shadow:var(--shade);display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.1}
 .clock b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.clock span{font-size:14px;white-space:nowrap}.clock svg{width:19px;height:19px;color:var(--on)}
 .rush{padding:5px 10px;border-radius:14px;background:var(--on);font-size:14px;font-weight:700;line-height:1.15;text-align:center;box-shadow:var(--shade)}
+.light{position:absolute;left:50%;top:calc(var(--t) + 104px);transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:5px 15px 5px 5px;border-radius:26px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:var(--shade)}.light i{font-style:normal}.light b{width:42px;height:42px;border-radius:50%;display:grid;place-content:center;font-size:21px;font-weight:800;color:var(--ink);background:#2ee67a;font-variant-numeric:tabular-nums}.light[data-s=r] b{background:#ff4a3d;color:#fff}.light[data-s=y] b{background:#ffc62e}
 .dock{position:absolute;left:var(--l);bottom:var(--b);display:flex;gap:4px;padding:5px;border-radius:20px;background:var(--panel);box-shadow:var(--shade)}
 .dock button{position:relative;min-width:78px;min-height:58px;padding:5px 8px;border-radius:15px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:13px;font-weight:600;line-height:1.15}
 .dock kbd{position:absolute;right:5px;top:4px;height:17px;min-width:17px;font-size:11px;padding:0 4px;background:var(--chip);color:var(--ink)}
@@ -167,8 +168,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
   .title{left:var(--l);right:var(--r);top:var(--t);bottom:var(--b);width:auto;transform:none;align-content:space-between}.sign{padding:20px 24px 18px;justify-self:center;width:100%;max-width:400px}.sign h1{font-size:clamp(40px,min(17vw,8.6vh),72px)}.sign p{font-size:16px}
   .toasts{top:auto;bottom:calc(var(--b) + 228px)}.busy .toasts,.titled .toasts{bottom:auto;top:var(--t)}.panelled .toasts{top:calc(var(--t) + 4px)}
 }
+@media(max-width:699px){.light{top:calc(var(--t) + 172px);left:auto;right:var(--r);transform:none;padding:4px 12px 4px 4px}.light b{width:36px;height:36px;font-size:18px}.light i{display:none}.busy .light{visibility:hidden}}
 /* điện thoại ngang */
 @media(max-height:520px) and (min-width:560px){
+  .light{top:var(--t);padding:3px 13px 3px 4px;font-size:14px}.light b{width:36px;height:36px;font-size:18px}.jobbing .light{top:calc(var(--t) + 66px)}
   .tl{width:250px;gap:6px}.plate{min-height:54px;padding:3px 12px 3px 4px}.lv{width:46px;height:46px;font-size:19px}.quest{padding:5px 12px 6px}.quest span{-webkit-line-clamp:2;font-size:13px}.cash{height:32px;font-size:16px}
   .tr{width:104px;gap:5px}.mini{width:104px;height:104px;border-radius:20px}.clock{flex-wrap:wrap;gap:0 5px;padding:3px 6px;border-radius:14px}.rush{font-size:13px;padding:4px 6px}
   .job{width:230px;margin-left:-115px;padding:6px 12px 8px}.job b{font-size:20px;min-width:48px}

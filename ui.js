@@ -84,7 +84,7 @@ function buildHud(){
         el.cash=h('div.cash',{},coin(),el.mon=h('span')),
         el.job=h('div.job',{hidden:true},el.jT=h('b'),el.jF=h('span'),el.jP=h('em'),h('span.bar',{},el.jB=h('i'))),
         el.quest=h('button.quest',{hidden:true,onclick:()=>open('journal')},el.qT=h('strong'),el.qP=h('em'),el.qX=h('span'))),
-      h('div.tr',{},h('button.mini',{onclick:()=>open('map'),'aria-label':'Mở bản đồ'},c),el.clock=h('div.clock',{},el.cI=h('span'),el.cT=h('b'),el.cD=h('span')),el.rush=h('div.rush',{hidden:true},'Giờ cao điểm')),
+      h('div.tr',{},h('button.mini',{onclick:()=>open('map'),'aria-label':'Mở bản đồ'},c),el.clock=h('div.clock',{},el.cI=h('span'),el.cT=h('b'),el.cD=h('span')),el.rush=h('div.rush',{hidden:true},'Giờ cao điểm')),el.light=h('div.light',{hidden:true},el.liN=h('b'),el.liT=h('span')),
       el.dock=h('div.dock',{role:'group','aria-label':'Sổ tay'},db('user','stats','Nhân vật','C'),db('book','journal','Nhiệm vụ','J'),db('shirt','wardrobe','Tủ đồ','T'),db('map','map','Bản đồ','M'),db('gear','settings','Cài đặt','Esc')),
       el.stick=h('div.stick',{'aria-hidden':'true'},el.knob=h('i')),
       h('div.acts',{},
@@ -112,7 +112,7 @@ function hud(s,x={}){if(!s||!ui)return;
   const mx=RPG.maxEnergy(),en=Math.round(s.energy);diff('en',en+'/'+mx,v=>{el.enN.textContent=v;el.enB.style.transform=`scaleX(${pct(en/mx)})`;el.en.classList.toggle('low',en<mx*.2)});
   diff('mo',s.money,v=>{el.mon.textContent=vnd(v);if(cache.has('mo1')){el.cash.classList.remove('pop');void el.cash.offsetWidth;el.cash.classList.add('pop')}cache.set('mo1',1)});
   const q=RPG.questLine();diff('q',q?[q.title,q.text,q.progress].join('|'):'',()=>{el.quest.hidden=!q||!q.title;if(q){el.qT.textContent=q.title;el.qX.textContent=q.text||'';el.qP.textContent=q.progress||''}});
-  diff('ti',RPG.clock(),v=>el.cT.textContent=v);diff('dy',s.day,v=>el.cD.textContent='Ngày '+v);
+  diff('li',x.light?x.light.s+Math.ceil(x.light.left):'',v=>{el.light.hidden=!v;if(v){el.light.dataset.s=v[0];el.liN.textContent=v.slice(1);const[a,b]={r:['Đèn đỏ',', dừng trước vạch'],y:['Đèn vàng',', chuẩn bị dừng'],g:['Đèn xanh',', đi được']}[v[0]];el.liT.replaceChildren(a,h('i',b))}});diff('ti',RPG.clock(),v=>el.cT.textContent=v);diff('dy',s.day,v=>el.cD.textContent='Ngày '+v);
   diff('sky',x.rain?'rain':s.hour>=6&&s.hour<18?'sun':'moon',v=>{el.cI.replaceChildren(ic(v),h('span.sr',{rain:'Trời mưa',sun:'Ban ngày',moon:'Ban đêm'}[v]))});
   diff('ru',!!x.rush,v=>el.rush.hidden=!v);diff('ri',!!x.riding,v=>{el.ride.setAttribute('aria-pressed',v);el.rI.replaceChildren(ic(v?'foot':'bike'));el.rL.textContent=v?'Xuống xe':'Lên xe'})}
 const prompt=l=>diff('pr',l||'',v=>{el.prompt.hidden=!v;if(v)el.pL.textContent=v});

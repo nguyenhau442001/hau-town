@@ -13,7 +13,7 @@ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.3,240),W=World.
 /* ---------- nhân vật ---------- */
 const disc=new THREE.CircleGeometry(.42,20).rotateX(-Math.PI/2),discM=new THREE.MeshBasicMaterial({color:'#141a30',transparent:true,opacity:.26,depthWrite:false});
 const me=new THREE.Group();sc.add(me);const halo=new THREE.PointLight('#ffdfb0',0,8,1.4);sc.add(halo);let body=null,bike=null,bikeKey='';
-const P={x:-37,z:22,ry:0,vx:0,vz:0,riding:false,act:'idle',actT:0,stun:0,goal:null,stuck:0};
+const P={x:-37,z:22,ry:0,vx:0,vz:0,riding:false,w:0,act:'idle',actT:0,stun:0,goal:null,stuck:0};
 function wear(look){if(body){me.remove(body);disposeAvatar(body)}body=avatar(look,'full');me.add(body)}
 let trying=false,lookKey='',roomKey='';
 // đồ, xe, nội thất đổi ở bảng nào thì ngoài phố cũng đổi theo
@@ -43,7 +43,7 @@ function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1;let moved=0;for(
 function free(){if(!hit(P.x,P.z))return;for(let r=.4;r<12;r+=.4)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hit(x,z)){P.x=x;P.z=z;return}}}
 
 /* ---------- điều khiển ---------- */
-let lift=0,liftX=0,yaw=0,pitch=.56,zoom=1,playing=false,rain=0,rainT=0,rainNext=90+Math.random()*120,t=0;
+let lookT=0,lift=0,liftX=0,yaw=0,pitch=.56,zoom=1,playing=false,rain=0,rainT=0,rainNext=90+Math.random()*120,t=0;
 const keys=new Set(),typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 const DIR={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(!playing||UI.busy()||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;if(DIR[e.code]){keys.add(e.code);P.goal=null;e.preventDefault()}
@@ -52,14 +52,14 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
 const pt=new Map();let mv=0,pinch=0;const ray=new THREE.Raycaster(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 cv.addEventListener('pointerdown',e=>{if(!pt.size)mv=0;pt.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const x=e.clientX-o[0],y=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pt.size==2){const[a,b]=[...pt.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)setZoom(zoom*pinch/l);pinch=l;mv=99}else{mv+=Math.abs(x)+Math.abs(y);if(mv>8){yaw-=x*.006;pitch=Math.max(.3,Math.min(1.2,pitch+y*.004))}}});
+  if(pt.size==2){const[a,b]=[...pt.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)setZoom(zoom*pinch/l);pinch=l;mv=99}else{mv+=Math.abs(x)+Math.abs(y);if(mv>8){lookT=1.6;yaw-=x*.006;pitch=Math.max(.3,Math.min(1.2,pitch+y*.004))}}});
 const up=e=>{const had=pt.delete(e.pointerId);if(!had||e.type!='pointerup'||mv>8||pt.size||!playing||UI.busy())return;const r=cv.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const q=ray.ray.intersectPlane(floor,new THREE.Vector3());if(!q||Math.hypot(q.x-P.x,q.z-P.z)>45)return;
   P.goal=[q.x,q.z];P.stuck=0;tap.position.set(q.x,.09,q.z);tap.visible=true};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const setZoom=z=>zoom=Math.max(.45,Math.min(1.7,z));cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(e.deltaY*.0012))},{passive:false});
 
-function ride(){if(!playing||UI.busy())return;P.riding=!P.riding;setBike();bike.visible=P.riding;P.act='idle'}
+function ride(){if(!playing||UI.busy())return;P.riding=!P.riding;setBike();bike.visible=P.riding;P.act='idle';P.w=0}
 function emote(id){if(!playing||P.riding)return;P.act=id;P.actT=id=='jump'?.62:2.6;P.goal=null}
 /* ---------- tương tác ---------- */
 let focus=null;
@@ -86,14 +86,22 @@ function target(){if(job())return job().to;const q=RPG.target();if(!q)return nul
 const look=new THREE.Vector3(P.x,1.2,P.z);let dist=13,bump=0,hudT=0,camAt=null;
 const turn=(a,b,k)=>a+(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*k;
 function size(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=cam.aspect<.8?46:38;cam.updateProjectionMatrix()}
+// lái xe: xe chỉ chạy theo hướng đầu xe, bẻ lái từ từ, cua gắt thì tự giảm tốc; kéo ngược là thắng rồi lùi
+function steer(x,z,top,back,far,dt){const wet=rain>.4,l=Math.min(1,Math.hypot(x,z));let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
+  if(l>.12){const d=turn(0,Math.atan2(x,z)-P.ry,1);
+    if(back){want=v>.5?0:-2.2;rate=wet?3:4.5}
+    else{const m=3.3-1.5*Math.min(1,Math.abs(v)/12);w=Math.max(-m,Math.min(m,d*2.8));want=top*l*(1-.5*Math.min(1,Math.abs(d)/1.6))*Math.max(.25,Math.min(1,far/5));rate=want<v?3:wet?1.2:1.7}}
+  P.w+=(w-P.w)*(1-Math.exp(-dt*9));P.ry+=P.w*dt*Math.min(1,.35+Math.abs(v)/3);v+=(want-v)*(1-Math.exp(-dt*rate));if(!l&&Math.abs(v)<.12)v=0;P.vx=Math.sin(P.ry)*v;P.vz=Math.cos(P.ry)*v;
+  // camera từ từ xoay theo đuôi xe, trừ lúc người chơi đang tự xoay
+  lookT=Math.max(0,lookT-dt);if(!still&&!lookT&&v>1.5&&!back)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*1.6*Math.min(1,v/6)))}
 function move(dt){
   let x=0,z=0;const busy=!playing||UI.busy();if(busy){keys.clear();P.goal=null}else{for(const k of keys)if(DIR[k]){x+=DIR[k][0];z+=DIR[k][1]}x+=UI.stick.x;z+=UI.stick.y}
-  let l=Math.hypot(x,z);if(l>.12){P.goal=null;const s=Math.sin(yaw),c=Math.cos(yaw);[x,z]=[x*c+z*s,z*c-x*s];if(l>1){x/=l;z/=l}}
-  else if(P.goal){x=P.goal[0]-P.x;z=P.goal[1]-P.z;l=Math.hypot(x,z);if(l<.35){P.goal=null;x=z=0}else{const s=Math.min(1,l/1.2);x=x/l*s;z=z/l*s}}else x=z=0;
+  let l=Math.hypot(x,z),back=l>.12&&z/l>.8,far=9;if(l>.12){P.goal=null;const s=Math.sin(yaw),c=Math.cos(yaw);[x,z]=[x*c+z*s,z*c-x*s];if(l>1){x/=l;z/=l}}
+  else if(P.goal){x=P.goal[0]-P.x;z=P.goal[1]-P.z;l=Math.hypot(x,z);far=l;if(l<(P.riding?1.3:.35)){P.goal=null;x=z=0}else{const s=Math.min(1,l/1.2);x=x/l*s;z=z/l*s}}else x=z=0;
   if(!P.goal)tap.visible=false;
-  P.stun=Math.max(0,P.stun-dt);bump=Math.max(0,bump-dt);const v=RPG.speed(P.riding,rain>.4)*(P.stun?.25:1),k=1-Math.exp(-dt*(P.riding?3.2:12));
-  P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k;const sp=Math.hypot(P.vx,P.vz);
-  if(sp>.15){const m=step(P.vx*dt,P.vz*dt);if(m<.4){P.vx*=.6;P.vz*=.6;if(P.goal&&(P.stuck+=dt)>.6)P.goal=null}else P.stuck=0;P.ry=turn(P.ry,Math.atan2(P.vx,P.vz),1-Math.exp(-dt*10));if(P.act!='jump'){P.act='idle'}}
+  P.stun=Math.max(0,P.stun-dt);bump=Math.max(0,bump-dt);const v=RPG.speed(P.riding,rain>.4)*(P.stun?.25:1),k=1-Math.exp(-dt*12);
+  if(P.riding)steer(x,z,v,back,far,dt);else{P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k}const sp=Math.hypot(P.vx,P.vz);
+  if(sp>.15){const m=step(P.vx*dt,P.vz*dt);if(m<.4){P.vx*=.6;P.vz*=.6;if(P.goal&&(P.stuck+=dt)>.6)P.goal=null}else P.stuck=0;if(!P.riding)P.ry=turn(P.ry,Math.atan2(P.vx,P.vz),1-Math.exp(-dt*10));if(P.act!='jump'){P.act='idle'}}
   if(P.riding&&sp>2&&!bump&&W.hitTraffic(P.x,P.z)){bump=2.5;P.stun=1.1;RPG.bump()}
   P.actT-=dt;if(P.actT<=0&&P.act!='idle')P.act='idle';return sp}
 function frame(dt){t+=dt;
@@ -104,7 +112,7 @@ function frame(dt){t+=dt;
   rain+=((rainT>0?1:0)-rain)*Math.min(1,dt*.6);
   me.position.set(P.x,0,P.z);me.rotation.y=P.ry;
   if(body){const a=P.riding?'ride':P.act!='idle'?P.act:mvg?'walk':'idle';animate(body,P.act=='jump'?.62-P.actT>0?(.62-P.actT)*.66:0:mvg&&!P.riding?t*(.6+sp*.1):t,1-Math.exp(-dt*14),a);body.position.y=P.riding?.12:0;
-    me.rotation.z=P.riding&&!still?Math.max(-.16,Math.min(.16,-(turn(0,Math.atan2(P.vx,P.vz)-P.ry,1))*.5*Math.min(1,sp/6))):0}
+    me.rotation.z=P.riding&&!still?Math.max(-.3,Math.min(.3,-P.w*.15*Math.min(1,sp/7))):0}
   for(const f of folk){const l=Math.hypot(f.x-P.x,f.z-P.z);f.g.visible=l<48;if(l>7)f.face=undefined;f.g.rotation.y=turn(f.g.rotation.y,f.face??f.r,1-Math.exp(-dt*6));if(!still)f.g.scale.y=f.g.scale.x*(1+.012*Math.sin(t*2.2+f.x))}
   for(const c of crowd){const wait=Math.hypot(c.g.position.x-P.x,c.g.position.z-P.z)<1.1;if(!wait)c.d+=c.s*dt;const u=c.d%(2*c.l),f=u<c.l?u/c.l:2-u/c.l,p=c.p,r=Math.atan2(p[2]-p[0],p[3]-p[1])+(u<c.l?0:Math.PI);
     c.g.position.set(p[0]+(p[2]-p[0])*f,.02,p[1]+(p[3]-p[1])*f);c.g.rotation.y=turn(c.g.rotation.y,r,Math.min(1,dt*6));const vis=Math.hypot(c.g.position.x-P.x,c.g.position.z-P.z)<38;c.g.visible=vis;
@@ -117,7 +125,7 @@ function frame(dt){t+=dt;
   W.update(dt,t,{hour:hour(),rain,player:{x:P.x,z:P.z,riding:P.riding},rush:rush()});
   {const h=hour(),n=Math.max(0,Math.min(1,h>12?(h-17.3)/1.2:(6.2-h)/1));halo.intensity=9*n;halo.position.set(P.x+Math.sin(yaw)*1.8,2.8,P.z+Math.cos(yaw)*1.8)}
   camera(dt);
-  if(playing){focus=find();UI.prompt(UI.busy()||!focus?null:focus.label);if((hudT-=dt)<0){hudT=.12;sync();UI.hud(RPG.s,{rain:rain>.4,rush:rush(),riding:P.riding});UI.job(jb?{left:jb.left,total:jb.time,pay:jb.pay}:null);
+  if(playing){focus=find();UI.prompt(UI.busy()||!focus?null:focus.label);if((hudT-=dt)<0){hudT=.12;sync();UI.hud(RPG.s,{rain:rain>.4,rush:rush(),riding:P.riding,light:P.riding&&W.light?W.light(P.x,P.z,Math.sin(P.ry),Math.cos(P.ry)):null});UI.job(jb?{left:jb.left,total:jb.time,pay:jb.pay}:null);
     UI.minimap(W,P,[...folk.map(f=>({x:f.x,z:f.z,kind:'npc'})),...(g?[{x:g.x,z:g.z,kind:jb?'job':'quest'}]:[])])}}
   R.render(sc,cam)}
 function camera(dt){
