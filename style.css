@@ -1,3 +1,7 @@
+/* Baloo 2, giấy phép SIL OFL 1.1 */
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 500 800; font-display: swap; src: url(vendor/baloo2-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 500 800; font-display: swap; src: url(vendor/baloo2-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 500 800; font-display: swap; src: url(vendor/baloo2-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* Tân Binh Tân Bình: giao diện. Tông biển tên đường men xanh + tấm giấy trắng + vàng nghệ */
 :root{color-scheme:light;--sky:#7fc4f2;--ink:#121d45;--soft:#4b567d;--panel:#fff;--chip:#e6eeff;--line:#cfdaf3;--on:#ffd23f;--on2:#d69c10;--sign:#1b4fa8;--good:#17795a;--bad:#bf2f38;--love:#e8475f;
   --t:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left));--shade:0 3px 0 rgba(18,29,69,.22)}
@@ -79,7 +83,7 @@ kbd{font:700 12px/1 "Baloo 2",system-ui,sans-serif;min-width:20px;height:20px;pa
 .tabs{flex:none;display:flex;gap:2px;padding:0 8px 6px}
 .tabs button{position:relative;flex:1;min-height:52px;border-radius:14px;display:grid;justify-items:center;align-content:center;font-size:13px;font-weight:600;line-height:1.15;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--on);font-weight:700}
 .dot{position:absolute;right:calc(50% - 20px);top:5px;width:11px;height:11px;border-radius:50%;background:var(--love);border:2px solid #fff}
-.body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 18px;display:grid;gap:12px;align-content:start;scrollbar-width:thin}
+.body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 18px;display:grid;gap:12px;align-content:start;grid-auto-rows:max-content;scroll-padding:8px;scrollbar-width:thin}
 .foot{flex:none;padding:12px 16px 14px;border-top:2px solid var(--line);display:grid;gap:9px}
 .foot .row .btn{flex:1}.foot p{line-height:1.3}.foot h3{line-height:1.2}
 .row{display:flex;align-items:center;gap:8px}.row>.grow{flex:1}
@@ -119,7 +123,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 .name{position:absolute;left:18px;top:-24px;max-width:calc(100% - 36px);min-height:48px;padding:5px 18px;border-radius:15px;background:var(--sign);color:#fff;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px #fff,var(--shade);display:flex;align-items:center;gap:12px}
 .name h2{font-size:20px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name .hearts{background:#fff;border-radius:10px;padding:3px 7px;flex:none}
 .talk .say{flex:0 .3 auto;min-height:56px;overflow:auto;font-size:18px;line-height:1.42;white-space:pre-line;overscroll-behavior:contain;outline-offset:-3px}.say .un{visibility:hidden}
-.pick:focus-visible{outline-offset:-3px;box-shadow:none}.picks{display:grid;gap:7px;overflow:auto;flex:0 1 auto;min-height:56px;overscroll-behavior:contain;padding:3px;margin:-3px}
+.pick:focus-visible{outline-offset:-3px;box-shadow:none}.picks{display:grid;grid-auto-rows:max-content;align-content:end;gap:7px;overflow:auto;flex:0 1 auto;min-height:56px;overscroll-behavior:contain;padding:3px;margin:-3px}
 .pick{min-height:48px;padding:7px 14px;border-radius:15px;background:var(--chip);text-align:left;font-weight:600;line-height:1.22;display:flex;align-items:center;gap:10px}.pick>span:first-of-type{flex:1}
 .pick.quest-k{background:#fff0bd}.pick:hover:not(:disabled){background:var(--on)}.pick:disabled{background:#eef0f6;color:#5d6687}
 .pick small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:1px}.pick:hover:not(:disabled) small{color:var(--ink)}.pick svg{width:18px;height:18px}
@@ -160,7 +164,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
   .panel.tall,.panel.wide{height:calc(100% - var(--t) - 74px)}
   .panel.fit{height:auto;max-height:calc(100% - var(--t) - 74px)}.body{padding:4px 14px 14px}.foot{padding:9px 14px 12px;gap:7px}.tabs button{font-size:12.5px}
   .talk{padding:30px 14px 12px;max-height:74%;bottom:var(--b)}.talk .say{font-size:17px}.name{left:12px;max-width:calc(100% - 24px);padding:5px 15px}
-  .title{left:var(--l);right:var(--r);top:var(--t);bottom:var(--b);width:auto;transform:none;align-content:space-between}.sign{padding:20px 24px 18px;justify-self:center;width:100%;max-width:400px}.sign h1{font-size:clamp(46px,17vw,72px)}.sign p{font-size:16px}
+  .title{left:var(--l);right:var(--r);top:var(--t);bottom:var(--b);width:auto;transform:none;align-content:space-between}.sign{padding:20px 24px 18px;justify-self:center;width:100%;max-width:400px}.sign h1{font-size:clamp(40px,min(17vw,8.6vh),72px)}.sign p{font-size:16px}
   .toasts{top:auto;bottom:calc(var(--b) + 228px)}.busy .toasts,.titled .toasts{bottom:auto;top:calc(var(--t) + 118px)}.panelled .toasts{top:calc(var(--t) + 4px)}
 }
 /* điện thoại ngang */
@@ -174,9 +178,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
   .talk{max-height:calc(100% - 84px);bottom:var(--b);padding:30px 14px 10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:14px;width:min(860px,calc(100% - var(--l) - var(--r)))}.talk .say{font-size:16px}
   .title{left:max(20px,var(--l));width:38vw;gap:10px}.sign{padding:17px 20px 14px;border-radius:20px}.sign h1{font-size:clamp(32px,5.6vw,50px)}.sign p{font-size:14px;margin-top:3px}.title .btn{min-height:46px;font-size:17px}.title .menu{gap:7px}
   .toasts{top:calc(var(--t) + 66px);width:min(340px,40vw)}.panelled .toasts{left:26%;top:var(--t)}
+  .busy .toasts{top:var(--t)}.body{gap:8px}.chips{gap:4px}.chips button{padding:4px 10px}.mood .face{width:46px;height:46px}.bubble{padding:7px 12px;font-size:15px}.deal div{padding:4px 12px}.deal b{font-size:21px}
   .banner{top:36%;padding:12px 28px}.touch .prompt{max-width:38vw;min-height:48px;font-size:16px}
 }
 @media(max-height:520px) and (max-width:699px){.tl{max-width:250px}}
-@media(min-width:700px) and (min-height:521px){.panelled .toasts{left:calc((100% - 460px)/2)}}
+@media(min-width:700px) and (min-height:521px){.panel{bottom:auto;max-height:calc(100% - var(--t) - var(--b))}.panelled .toasts{left:calc((100% - 460px)/2)}}
 @media(min-width:700px) and (max-width:1100px) and (min-height:521px){.title{width:46vw}.panel{width:min(420px,48vw)}.panel.wide{width:60vw}.job{width:240px;margin-left:-120px}.tl{width:250px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

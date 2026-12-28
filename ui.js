@@ -167,7 +167,7 @@ function panel({name,tabs,cls='',view,onBack,onX}){
     h('div.head',{},onBack&&h('button.icon',{'aria-label':'Quay lại',onclick:onBack},ic('back')),title,S()&&!onX?cash:null,h('button.icon',{'aria-label':'Đóng',onclick:()=>onX?onX():close()},ic('x'))),
     tabs&&h('div.tabs',{role:'tablist'},TABS.map(([n,i,l])=>h('button',{role:'tab','aria-selected':String(n==name),tabindex:n==name?0:-1,'data-f':'tab-'+n,onclick:()=>{if(n!=name)open(n,{},true)}},ic(i),l,n=='stats'&&S()?.points>0&&h('i.dot')))),
     body,foot);
-  render=()=>{const f=box.contains(doc.activeElement)&&doc.activeElement.dataset.f,y=body.scrollTop,v=view();title.textContent=v.title;if(S())money.textContent=vnd(S().money);body.replaceChildren();put(body,[v.body]);foot.replaceChildren();foot.hidden=!v.foot;if(v.foot)put(foot,[v.foot]);body.scrollTop=y;v.after?.();
+  render=()=>{const f=box.contains(doc.activeElement)&&doc.activeElement.dataset.f,y=body.scrollTop,v=view();title.textContent=v.title;if(S())money.textContent=vnd(S().money);body.replaceChildren();put(body,[v.body]);foot.replaceChildren();foot.hidden=!v.foot;if(v.foot)put(foot,[v.foot]);body.scrollTop=y;v.after?.();if(v.foot)body.querySelector('.item[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     if(f){const g=box.querySelector(`[data-f="${CSS.escape(f)}"]:not(:disabled)`);(g||title).focus({preventScroll:true})}};
   modal=box;curName=name;ui.append(box);render();flag();return box}
 function open(name,args={},tab){if(!ui)return;if(name=='haggle'&&args.id==null&&args.item==null)return;const mk=P[name];if(!mk)return close();
@@ -205,12 +205,12 @@ const P={
       const f=ok?[h('div.row',{},h('button.btn',{'data-f':'later',onclick:toShop},'Để sau'),buyBtn(last.price,'Mua '+vnd(last.price),()=>act(RPG.buy('clothes',id,last.price),()=>setTimeout(close)))) ]
         :over?[h('div.row',{},h('button.btn',{'data-f':'later',onclick:toShop},'Thôi, đi coi món khác'),fin&&h('button.btn.main',{'data-f':'take',onclick:()=>done(H.take())},'Mua giá chót'))]
         :[h('div.row',{},h('button.btn',{'data-f':'take',onclick:()=>done(H.take())},'Lấy giá '+vnd(ask)),go=h('button.btn.main',{'data-f':'offer',onclick:()=>done(H.offer(val))}))];
-      const b=[h('div.mood',{},facePic(mood),h('div.grow',{css:{flex:'1'}},h('h3',mood>=65?'Đang vui':mood>=35?'Bình thường':'Hơi bực rồi nghen'),h('span.bar',{class:mood<35?'low':'',role:'img','aria-label':'Tâm trạng '+Math.round(mood)+' trên 100'},h('i',{css:{transform:`scaleX(${pct(mood/100)})`,background:mood>=65?'#2fb67c':mood>=35?'#ffd23f':'#bf2f38'}})),h('p.sub',over?'Hết lượt trả giá':'Còn '+rounds+' lượt trả giá'))),
+      const b=[h('div.mood',{},facePic(mood),h('div.grow',{css:{flex:'1'}},h('h3',it.name),h('span.bar',{class:mood<35?'low':'',role:'img','aria-label':'Tâm trạng '+Math.round(mood)+' trên 100'},h('i',{css:{transform:`scaleX(${pct(mood/100)})`,background:mood>=65?'#2fb67c':mood>=35?'#ffd23f':'#bf2f38'}})),h('p.sub',(mood>=65?'Đang vui':mood>=35?'Bình thường':'Hơi bực rồi nghen')+(ok?'':over?', hết lượt trả giá':', còn '+rounds+' lượt trả giá')))),
         h('p.bubble',{'aria-live':'polite'},last?.text||H.text||'Đồ đẹp mà rẻ rề, coi đi con.'),
         h('div.deal',{},h('div',{},h('span.sub',ok?'Giá niêm yết':'Người bán đòi'),h('b',vnd(ok?H.list:ask))),h('div.you',{},h('span.sub',ok?'Chốt được':'Bạn trả'),out=h('b',ok?vnd(last.price):over?'—':vnd(val)))),
         !over&&!ok&&h('div.row',{},h('button.btn.icon',{'aria-label':'Bớt 5k','data-f':'less',onclick:()=>upd(val-5)},ic('minus')),sl=h('input',{type:'range',min:lo,max:hi,step:5,'aria-label':'Giá bạn trả','data-f':'range',oninput:e=>upd(+e.target.value)}),h('button.btn.icon',{'aria-label':'Thêm 5k','data-f':'more',onclick:()=>upd(val+5)},ic('plus'))),
         !over&&!ok&&H.tactics?.length&&h('div.tac',{},H.tactics.map(t=>h('button',{'data-f':'t-'+t.id,disabled:t.used,onclick:()=>done(H.use(t.id))},t.label,h('small',t.used?'Dùng rồi':t.hint))))];
-      return{title:'Trả giá: '+it.name,body:b,foot:f,after:()=>{if(sl)upd(val)}}}})},
+      return{title:'Trả giá',body:b,foot:f,after:()=>{if(sl)upd(val)}}}})},
 
   wardrobe(){return panel({name:'wardrobe',tabs:true,view(){const s=S(),o=DATA.clothes.filter(c=>s.own.includes(c.id));
     return{title:'Tủ đồ',body:[shelf(Object.entries(SLOT).map(([k,l])=>[l,o.filter(c=>c.slot==k).map(c=>{const on=s.eq[k]==c.id;return{id:c.id,name:c.name,pic:clothPic(c),tags:statTags(c.stat),price:on?h('span.tag.gold','Đang mặc'):h('small','Mặc')}})]),null,id=>{const r=RPG.equip(id);if(r&&!r.ok)toast(r.text,'bad');preview(null);render()}),
