@@ -41,8 +41,20 @@ for(let i=0;i<Math.min(N,W.litter.length-1);i++)junk.push(litter());
 
 /* ---------- va chạm ---------- */
 const hit=(x,z,r=.4)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1&&Math.hypot(f.x-x,f.z-z)<r+.32);
-function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1;let moved=0;for(let i=0;i<n;i++){const x=P.x+dx/n,z=P.z+dz/n;
-  if(!hit(x,z)){P.x=x;P.z=z;moved++}else if(!hit(x,P.z)){P.x=x;moved+=.5}else if(!hit(P.x,z)){P.z=z;moved+=.5}}return moved/n}
+// đang chạy xe thì đầu xe (hoặc đuôi khi lùi) cũng không được chui vô tường
+function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1,f=Math.sign(dx*Math.sin(P.ry)+dz*Math.cos(P.ry))||1,ex=P.riding?Math.sin(P.ry)*.62*f:0,ez=P.riding?Math.cos(P.ry)*.62*f:0,tip=P.riding&&!W.blocked(P.x+ex,P.z+ez,.3),no=(x,z)=>hit(x,z)||tip&&W.blocked(x+ex,z+ez,.3);let moved=0;
+  for(let i=0;i<n;i++){const x=P.x+dx/n,z=P.z+dz/n;if(!no(x,z)){P.x=x;P.z=z;moved++}else if(!no(x,P.z)){P.x=x;moved+=.5}else if(!no(P.x,z)){P.z=z;moved+=.5}}return moved/n}
+// xe cộ, người qua đường là vật cứng: đẩy người chơi ra, trả về độ mạnh cú đụng
+function crash(){let hard=0;const sn=Math.sin(P.ry),cs=Math.cos(P.ry),R0=.36,pts=P.riding?[.58,0,-.58]:[0];
+  const push=(nx,nz,d,ox,oz)=>{const x=P.x+nx*d,z=P.z+nz*d;if(!hit(x,z)){P.x=x;P.z=z}else if(!hit(x,P.z))P.x=x;else if(!hit(P.x,z))P.z=z;const into=-((P.vx-ox)*nx+(P.vz-oz)*nz),own=-(P.vx*nx+P.vz*nz);hard=Math.max(hard,into);if(own>0){const k=Math.min(1,own/(Math.hypot(P.vx,P.vz)||1));if(P.riding){const q=1-k*1.15;P.vx*=q;P.vz*=q}else{P.vx+=nx*own;P.vz+=nz*own}}};
+  for(const v of W.traffic.near){if(!v.on||Math.abs(v.x-P.x)>4||Math.abs(v.z-P.z)>4)continue;const tx=Math.sin(v.ry),tz=Math.cos(v.ry),hl=v.len/2;
+    for(const o of pts){const dx=P.x+sn*o-v.x,dz=P.z+cs*o-v.z,a=dx*tx+dz*tz,b=dx*tz-dz*tx,ca=Math.max(-hl,Math.min(hl,a)),cb=Math.max(-v.hw,Math.min(v.hw,b));let ea=a-ca,eb=b-cb,l=Math.hypot(ea,eb),d=R0-l;if(d<=0)continue;
+      if(l<1e-4){const pa=hl-Math.abs(a),pb=v.hw-Math.abs(b);if(pb<pa){ea=0;eb=Math.sign(b)||1;d=R0+pb}else{eb=0;ea=Math.sign(a)||1;d=R0+pa}}else{ea/=l;eb/=l}
+      push(ea*tx+eb*tz,ea*tz-eb*tx,d+.01,v.tx*v.v,v.tz*v.v);if(a>-.2)v.v=0;else v.v*=.6}}
+  for(const c of crowd){if(!(c.near<2))continue;const p=c.g.position;for(const o of pts){const dx=P.x+sn*o-p.x,dz=P.z+cs*o-p.z,l=Math.hypot(dx,dz)||.01,d=R0+.28-l;if(d>0)push(dx/l,dz/l,d+.01,0,0)}}
+  // xoay tại chỗ mà đầu hay đuôi xe chạm tường thì nhích xe ra
+  if(P.riding)for(const q of[1,-1])for(let i=0;i<4&&W.blocked(P.x+sn*.6*q,P.z+cs*.6*q,.12);i++){const x=P.x-sn*.06*q,z=P.z-cs*.06*q;if(hit(x,z))break;P.x=x;P.z=z}
+  return hard}
 function free(){if(!hit(P.x,P.z))return;for(let r=.4;r<12;r+=.4)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hit(x,z)){P.x=x;P.z=z;return}}P.x=S.start.x;P.z=S.start.z}
 
 /* ---------- điều khiển ---------- */
@@ -123,30 +135,43 @@ function stepRun(dt){const r=run,q=W.lap[r.i%8];r.left-=dt;if(Math.hypot(q.x-P.x
 const look=new THREE.Vector3(P.x,1.2,P.z);let dist=13,bump=0,hudT=0,camAt=null;
 const turn=(a,b,k)=>a+(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*k;
 function size(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=cam.aspect<.8?46:38;cam.updateProjectionMatrix()}
-// lái xe: xe chỉ chạy theo hướng đầu xe, bẻ lái từ từ, cua gắt thì tự giảm tốc; kéo ngược là thắng rồi lùi
-function steer(x,z,top,back,far,dt){const wet=rain>.4,l=Math.min(1,Math.hypot(x,z));let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
-  if(l>.12){const d=turn(0,Math.atan2(x,z)-P.ry,1);
-    if(back){want=v>.5?0:-2.2;rate=wet?3:4.5}
-    else{const m=3.3-1.5*Math.min(1,Math.abs(v)/12);w=Math.max(-m,Math.min(m,d*2.8));want=top*l*(1-.5*Math.min(1,Math.abs(d)/1.6))*Math.max(.25,Math.min(1,far/5));rate=want<v?3:wet?1.2:1.7}}
-  P.w+=(w-P.w)*(1-Math.exp(-dt*9));P.ry+=P.w*dt*Math.min(1,.35+Math.abs(v)/3);v+=(want-v)*(1-Math.exp(-dt*rate));if(!l&&Math.abs(v)<.12)v=0;P.vx=Math.sin(P.ry)*v;P.vz=Math.cos(P.ry)*v;
-  // camera từ từ xoay theo đuôi xe, trừ lúc người chơi đang tự xoay
-  lookT=Math.max(0,lookT-dt);if(!still&&!lookT&&v>1.5&&!back)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*1.6*Math.min(1,v/6)))}
+// lái xe: tiến là chạy thẳng theo đầu xe, trái phải là bẻ lái, kéo ngược là thắng rồi lùi. Có đích thì tự hướng về đích
+function steer(x,z,top,far,dt){const wet=rain>.4,m=2.9-1.5*Math.min(1,Math.hypot(P.vx,P.vz)/12);let v=P.vx*Math.sin(P.ry)+P.vz*Math.cos(P.ry),want=0,w=0,rate=1.2;
+  if(P.goal){const d=turn(0,Math.atan2(x,z)-P.ry,1);w=Math.max(-m,Math.min(m,d*2.8));want=top*Math.min(1,Math.hypot(x,z))*(1-.6*Math.min(1,Math.abs(d)/1.3))*Math.max(.25,Math.min(1,far/5))}
+  else{const dz0=q=>Math.abs(q)<.2?0:Math.sign(q)*(Math.min(1,Math.abs(q))-.2)/.8,sx=dz0(x),sy=dz0(z);
+    if(sy>0&&sy>=Math.abs(sx)*.6){want=v>.5?0:-2.4*sy;w=-sx*m*(v<-.1?-1:1)}else if(sx||sy){want=top*Math.max(-sy,Math.abs(sx)*.6)*(1-.3*Math.abs(sx));w=-sx*m}
+    // thả lái: gần song song với đường thì tự nắn cho thẳng
+    if(!sx&&v>1.5&&here.road&&here.dir&&!here.junction){let d=turn(0,Math.atan2(here.dir.x,here.dir.z)-P.ry,1);if(Math.abs(d)>Math.PI/2)d-=Math.sign(d)*Math.PI;if(Math.abs(d)<.4)w=d*2}}
+  rate=want<=0&&v>.5&&want<v?(x||z?wet?3:4.5:1.2):want<v?3:wet?1.2:1.7;
+  P.w+=(w-P.w)*(1-Math.exp(-dt*8));P.ry+=P.w*dt*Math.min(1,.35+Math.abs(v)/3);v+=(want-v)*(1-Math.exp(-dt*rate));if(!want&&Math.abs(v)<.12)v=0;P.vx=Math.sin(P.ry)*v;P.vz=Math.cos(P.ry)*v;
+  // camera theo đuôi xe, trừ lúc người chơi đang tự xoay
+  lookT=Math.max(0,lookT-dt);if(!lookT&&v>.8)yaw=turn(yaw,P.ry+Math.PI,1-Math.exp(-dt*2.6*Math.min(1,v/4)))}
 function move(dt){
   let x=0,z=0;const busy=!playing||UI.busy()||kick;if(busy){keys.clear();P.goal=null}else{for(const k of keys)if(DIR[k]){x+=DIR[k][0];z+=DIR[k][1]}x+=UI.stick.x;z+=UI.stick.y}
-  let l=Math.hypot(x,z),back=l>.12&&z/l>.8,far=9;if(l>.12){P.goal=null;const s=Math.sin(yaw),c=Math.cos(yaw);[x,z]=[x*c+z*s,z*c-x*s];if(l>1){x/=l;z/=l}}
+  let l=Math.hypot(x,z),far=9;if(l>.12&&P.riding)P.goal=null;else if(l>.12){P.goal=null;const s=Math.sin(yaw),c=Math.cos(yaw);[x,z]=[x*c+z*s,z*c-x*s];if(l>1){x/=l;z/=l}}
   else if(P.goal){x=P.goal[0]-P.x;z=P.goal[1]-P.z;l=Math.hypot(x,z);far=l;if(l<(P.riding?1.3:.35)){P.goal=null;x=z=0}else{const s=Math.min(1,l/1.2);x=x/l*s;z=z/l*s}}else x=z=0;
   if(!P.goal)tap.visible=false;
   P.stun=Math.max(0,P.stun-dt);bump=Math.max(0,bump-dt);const v=RPG.speed(P.riding,rain>.4)*(P.stun?.25:1),k=1-Math.exp(-dt*12);
-  if(P.riding)steer(x,z,v,back,far,dt);else{P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k}const sp=Math.hypot(P.vx,P.vz);
+  if(P.riding)steer(x,z,v,far,dt);else{P.vx+=(x*v-P.vx)*k;P.vz+=(z*v-P.vz)*k}const sp=Math.hypot(P.vx,P.vz);
   if(sp>.15){const m=step(P.vx*dt,P.vz*dt);if(m<.4){P.vx*=.6;P.vz*=.6;if(P.goal&&(P.stuck+=dt)>.6)P.goal=null}else P.stuck=0;if(!P.riding)P.ry=turn(P.ry,Math.atan2(P.vx,P.vz),1-Math.exp(-dt*10));if(P.act!='jump'){P.act='idle'}}
-  if(P.riding&&sp>2&&!bump&&W.hitTraffic(P.x,P.z)){bump=2.5;P.stun=1.1;RPG.bump()}
+  const hard=playing?crash():0;if(P.riding&&hard>3&&!bump){bump=2.5;P.stun=.8;RPG.bump()}
   P.actT-=dt;if(P.actT<=0&&P.act!='idle')P.act='idle';return sp}
 // chỉ đường theo phố thật: tính lại mỗi giây, mũi tên nhắm điểm cách chừng 9 bước
-// gần mà không vướng nhà, hoặc đường phố bắt vòng quá xa (trong hẻm), thì chỉ thẳng
-function direct(g){const l=Math.hypot(g.x-P.x,g.z-P.z);if(l<16||run)return true;if(l>60)return false;let ok=true;for(let d=1;d<l-1&&ok;d+=1)ok=!W.blocked(P.x+(g.x-P.x)*d/l,P.z+(g.z-P.z)*d/l,.4);const q=W.rules(P.x,P.z);return ok&&!(q.road&&P.riding)||pathLen(g.x,g.z)>2.2*l}
-let route=[],routeT=0,routeK='';
-function guide(g,dt){const k=g.x+','+g.z+P.riding;if((routeT-=dt)<0||k!=routeK){routeT=1;routeK=k;route=direct(g)?[]:(W.path(P.x,P.z,g.x,g.z)||[]).map(q=>Array.isArray(q)?q:[q.x,q.z])}
-  if(!route.length)return[g.x,g.z];let b=0,m=1e9;route.forEach((q,i)=>{const l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<m){m=l;b=i}});for(let i=b;i<route.length;i++)if(Math.hypot(route[i][0]-P.x,route[i][1]-P.z)>9)return route[i];return[g.x,g.z]}
+// nhìn thẳng có vướng gì không; và tìm lối né tường trên lưới 1 bước, chỉ dùng cho quãng ngắn
+const wall=(x,z,r,bx,bz)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1&&Math.hypot(f.x-x,f.z-z)<r+.32&&Math.hypot(f.x-bx,f.z-bz)>1.5);
+const clear=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az);for(let d=.7;d<l-.7;d+=.7)if(wall(ax+(bx-ax)*d/l,az+(bz-az)*d/l,.42,bx,bz))return false;return true};
+function detour(ax,az,bx,bz,max=90){const K=(i,j)=>i*512+j,from=new Map([[K(256,256),-1]]),at=k=>[ax+(k>>9)-256,az+(k&511)-256];let q=[K(256,256)],end=-1;
+  for(let d=0;d<max&&q.length&&end<0;d++){const n=[];for(const k of q){const[x,z]=at(k);if(Math.hypot(x-bx,z-bz)<1.6){end=k;break}for(const o of[512,-512,1,-1]){const e=k+o;if(from.has(e))continue;const[a,b]=at(e);if(wall(a,b,.45,bx,bz))continue;from.set(e,k);n.push(e)}}q=n}
+  if(end<0)return null;const p=[];for(let k=end;k!=-1;k=from.get(k))p.unshift(at(k));p.push([bx,bz]);const o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+40);while(j>i+1&&!clear(p[i][0],p[i][1],p[j][0],p[j][1]))j--;o.push(p[j]);i=j}return o.slice(1)}
+function plan(g){const l=Math.hypot(g.x-P.x,g.z-P.z);if(run||l<3)return[];const road=P.riding&&here.road,see=l<60&&clear(P.x,P.z,g.x,g.z);if(see&&(l<16||!road))return[];
+  let p=(W.path(P.x,P.z,g.x,g.z)||[]).map(q=>Array.isArray(q)?q:[q.x,q.z]);let len=0,a=[P.x,P.z];for(const q of[...p,[g.x,g.z]]){len+=Math.hypot(q[0]-a[0],q[1]-a[1]);a=q}
+  if(l<45&&(!P.riding||len>2.2*l||!p.length)){const d=detour(P.x,P.z,g.x,g.z,Math.min(90,len));if(d)return d}
+  // đoạn ra tới đường và đoạn từ đường vô tới nơi: né tường
+  let i=0;while(i<p.length-1&&Math.hypot(p[i][0]-P.x,p[i][1]-P.z)<4)i++;if(p.length&&!clear(P.x,P.z,...p[i])){const d=detour(P.x,P.z,...p[i]);if(d)p=[...d,...p.slice(i+1)]}
+  const e=p[p.length-1];if(e&&!clear(e[0],e[1],g.x,g.z)){const d=detour(e[0],e[1],g.x,g.z);if(d)p.push(...d)}return p}
+let aimAt=null,route=[],routeT=0,routeK='';
+function guide(g,dt){const k=g.x+','+g.z+P.riding;if((routeT-=dt)<0||k!=routeK){routeT=1;routeK=k;route=plan(g)}
+  if(!route.length)return[g.x,g.z];let b=0,m=1e9;route.forEach((q,i)=>{const l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<m){m=l;b=i}});let o=null;for(let i=b;i<=route.length;i++){const q=route[i]||[g.x,g.z],l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<2.5&&i<route.length)continue;if(o&&(l>13||!clear(P.x,P.z,q[0],q[1])))break;o=q;if(l>13)break}return o||[g.x,g.z]}
 function frame(dt){t+=dt;
   const sp=move(dt),mvg=sp>.5;
   if(playing&&!UI.busy()){if(kick)stepKick(dt);if(run)stepRun(dt)}
@@ -166,7 +191,7 @@ function frame(dt){t+=dt;
   // mốc
   const jb=playing&&job(),g=playing?target():null;if(!g)route=[];pin.visible=ring.visible=!!g;arrow.visible=false;
   if(g){const h=g.npc?g.npc.h+.75:jb?2.6:1.3;pin.position.set(g.x,h+(still?0:.14*Math.sin(t*4)),g.z);pin.rotation.y=t;ring.position.set(g.x,.08,g.z);const s=jb?1.35:.8;ring.scale.set(s,1,s);
-    const l=Math.hypot(g.x-P.x,g.z-P.z);if(l>6){const q=guide(g,dt),a=Math.atan2(q[0]-P.x,q[1]-P.z);arrow.visible=true;arrow.position.set(P.x+Math.sin(a)*1.35,.25,P.z+Math.cos(a)*1.35);arrow.rotation.y=a}}
+    const l=Math.hypot(g.x-P.x,g.z-P.z);if(l>6){const q=aimAt=guide(g,dt),a=Math.atan2(q[0]-P.x,q[1]-P.z);arrow.visible=true;arrow.position.set(P.x+Math.sin(a)*1.35,.25,P.z+Math.cos(a)*1.35);arrow.rotation.y=a}}
   W.update(dt,t,{hour:hour(),rain,player:{x:P.x,z:P.z,riding:P.riding},rush:rush()});
   {const h=hour(),n=Math.max(0,Math.min(1,h>12?(h-17.3)/1.2:(6.2-h)/1));halo.intensity=9*n;halo.position.set(P.x+Math.sin(yaw)*1.8,2.8,P.z+Math.cos(yaw)*1.8)}
   camera(dt);
@@ -194,5 +219,5 @@ new ResizeObserver(size).observe(stage);size();
 wear(DATA.presets.def);free();
 UI.start(RPG.hasSave());
 R.setAnimationLoop(ms=>{const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw<.5)adapt(raw);frame(dt)});
-window.__game={P,W,R,sc,cam,folk,frame,hit,watch,get here(){return here},get route(){return route},get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
+window.__game={P,W,R,sc,cam,folk,frame,hit,watch,get here(){return here},get route(){return route},get aim(){return aimAt},crowd,get kick(){return kick},get run(){return run},get job(){return job()},set rain(v){rainT=v},view(y,p,z){yaw=y;pitch=p;zoom=z}};
 })();
