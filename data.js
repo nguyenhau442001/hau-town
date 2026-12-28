@@ -62,11 +62,11 @@ DATA.clothes=[
   {id:'toc_dai_den',name:'Nối tóc dài đen',slot:'toc',price:150,need:2,look:{hs:'long',hair:'#26222b'},stat:{duyen:1},desc:'Dài mượt, nhớ cột lại khi chạy xe.'}
 ];
 DATA.food=[
-  {id:'tra_da',name:'Trà đá',price:3,energy:5,at:['chuTu','coBa'],desc:'Quốc hồn của vỉa hè.'},
-  {id:'banh_mi',name:'Bánh mì thịt',price:20,energy:26,at:['coBa'],desc:'Nhiều đồ chua, ít ớt.'},
-  {id:'com_tam',name:'Cơm tấm sườn trứng',price:35,energy:48,at:['chuTu'],desc:'Mỡ hành chan tận tình.'},
-  {id:'ca_phe',name:'Cà phê sữa đá',price:18,energy:14,at:['coBa'],buff:3,desc:'Tỉnh táo 3 giờ: Lanh lợi +1.'},
-  {id:'bun_bo',name:'Tô bún bò đặc biệt',price:55,energy:80,at:['chuTu'],desc:'Ăn xong khỏi ăn tối.'}
+  {id:'tra_da',name:'Trà đá',price:3,energy:5,fill:4,drink:1,at:['chuTu','coBa'],desc:'Quốc hồn của vỉa hè.'},
+  {id:'banh_mi',name:'Bánh mì thịt',price:20,energy:26,fill:35,at:['coBa'],desc:'Nhiều đồ chua, ít ớt.'},
+  {id:'com_tam',name:'Cơm tấm sườn trứng',price:35,energy:48,fill:50,at:['chuTu'],desc:'Mỡ hành chan tận tình.'},
+  {id:'ca_phe',name:'Cà phê sữa đá',price:18,energy:14,fill:6,drink:1,at:['coBa'],buff:3,desc:'Tỉnh táo 3 giờ: Lanh lợi +1.'},
+  {id:'bun_bo',name:'Tô bún bò đặc biệt',price:55,energy:80,fill:75,at:['chuTu'],desc:'Ăn xong khỏi ăn tối.'}
 ];
 DATA.bike=[
   {id:'lop',name:'Lốp gai bám đường',price:120,kind:'phu',desc:'Trời mưa chạy gần như trời ráo.'},

@@ -32,7 +32,7 @@ function cleanFace(f){const d=D.presets.def,o=isObj(f)?f:{},hex=(v,x)=>/^#[0-9a-
 function fresh(p){
   const c=clsOf(p.cls),s={v:VER,name:cleanName(p.name),cls:c.id,face:cleanFace(p.look),day:1,hour:8.5,money:200,energy:0,level:1,xp:0,points:0,stats:{...c.stats},aff:{},
     own:['ao_cu'],eq:{ao:'ao_cu',non:null,kinh:null,toc:null},bag:{},bike:{own:[],paint:null},room:[],scrap:0,rent:{next:1+RENT_DAYS,debt:0,credit:0},title:'tanbinh',
-    q:{main:0,step:0,n:0,side:{}},flags:{},job:null,pos:null,buff:0,daily:{day:1,greet:[],chat:[],com:false,sell:false},hag:{},ev:{},evJob:0,law:{pts:12,warned:[],n:0,paid:0,day:0,beg:0,clean:0},count:{jobs:0,late:0,scrap:0,earned:0,sleep:0,kick:0,run:0}};
+    q:{main:0,step:0,n:0,side:{}},flags:{},job:null,pos:null,buff:0,full:0,daily:{day:1,greet:[],chat:[],com:false,sell:false},hag:{},ev:{},evJob:0,law:{pts:12,warned:[],n:0,paid:0,day:0,beg:0,clean:0},count:{jobs:0,late:0,scrap:0,earned:0,sleep:0,kick:0,run:0}};
   NPC.forEach(n=>s.aff[n]=n=='chuTu'?8:5);s.energy=maxE(s);return s}
 /* dựng lại từ bản mới, chỉ nhận giá trị hợp lệ của bản lưu */
 function sanitize(o){
@@ -52,7 +52,7 @@ function sanitize(o){
   if(isObj(q.side))SIDE.forEach(d=>{const e=has(q.side,d.id)&&q.side[d.id];if(isObj(e))s.q.side[d.id]={step:int(e.step,0,d.steps.length-1,0),n:int(e.n,0,99,0),done:e.done===true}});
   for(const k in sub('flags'))if(FLAGS.has(k)&&o.flags[k]===true)s.flags[k]=true;
   const p=o.pos;if(isObj(p)&&isFinite(p.x)&&isFinite(p.z)&&typeof p.x=='number'&&typeof p.z=='number'){if(p.m===2)s.pos={x:clamp(p.x,-2000,2000),z:clamp(p.z,-2000,2000),m:2,cv:p.cv===true}}
-  s.buff=num(o.buff,0,s.day*24+s.hour+6,0);
+  s.buff=num(o.buff,0,s.day*24+s.hour+6,0);s.full=num(o.full,0,100,0);
   const d=sub('daily'),npcs=a=>Array.isArray(a)?NPC.filter(n=>a.includes(n)):[];if(d.day===s.day)s.daily={day:s.day,greet:npcs(d.greet),chat:npcs(d.chat),com:!!d.com,sell:!!d.sell,...(d.kick?{kick:true}:{}),...(d.run?{run:true}:{})};
   D.clothes.forEach(c=>{const h=has(sub('hag'),c.id)&&o.hag[c.id];if(!isObj(h)||h.day!==s.day)return;const fl=num(h.floor,Math.ceil(c.price*.6),c.price,c.price);
     s.hag[c.id]={day:s.day,floor:Math.round(fl),ask:int(h.ask,Math.round(fl),c.price,c.price),mood:int(h.mood,0,100,30),rounds:int(h.rounds,0,12,0),last:int(h.last,0,c.price,0),used:Array.isArray(h.used)?['khen','bodi'].filter(u=>h.used.includes(u)):[],over:!!h.over,deal:typeof h.deal=='number'&&h.deal>0?int(h.deal,Math.round(fl),c.price,c.price):0}});
@@ -77,8 +77,8 @@ R.clock=()=>{const h=R.s?R.s.hour:0,m=Math.floor(h*60+1e-6);return String(Math.f
 R.isRush=()=>{const h=R.s?R.s.hour:0;return h>=7&&h<9||h>=17&&h<19};
 R.look=()=>{const s=R.s;if(!s)return{...D.presets.def,...by(D.clothes,'ao_cu').look};const o={...s.face};['ao','toc','kinh','non'].forEach(k=>{const c=by(D.clothes,s.eq[k]);if(c)Object.assign(o,c.look)});return o};
 R.bikeLook=()=>{const b=R.s?R.s.bike:{own:[],paint:null},p=by(D.bike,b.paint);return{paint:p?p.paint:'#5b7fa6',box:b.own.includes('thung')}};
-R.speed=(riding,wet=rain)=>{const s=R.s;if(!s)return riding?9:5;const tired=s.energy<=0;
-  if(!riding)return(5+statOf(s,'theLuc')*.12)*(s.cls=='thethao'?1.15:1)*(tired?.7:1);
+R.speed=(riding,wet=rain)=>{const s=R.s;if(!s)return riding?9:5;const tired=s.energy<=0,slow=R.stuffed()?.88:1;
+  if(!riding)return slow*(5+statOf(s,'theLuc')*.12)*(s.cls=='thethao'?1.15:1)*(tired?.7:1);
   const b=s.bike.own,g=Math.min(1,(b.includes('lop')?.96:.84)+R.skillRank('tayLaiMua')*.03);
   return Math.min(13,9+(b.includes('may1')?1.2:0)+(b.includes('may2')?1.8:0))*(wet?g:1)*(tired?.85:1)};
 
@@ -103,7 +103,7 @@ function sum(fx,cost){const o=[];let m=(fx&&fx.money||0)-(cost||0);if(m)o.push((
 
 /* ---------- thời gian ---------- */
 R.tick=(dt,e={})=>{const s=R.s;if(!s||!(dt>0))return;dt=Math.min(dt,5);rain=!!e.rain;bumpT=Math.max(0,bumpT-dt);
-  s.hour+=dt/HOUR;if(s.hour>=24){s.hour-=24;newDay()}
+  s.full=Math.max(0,s.full-dt/HOUR*14);s.hour+=dt/HOUR;if(s.hour>=24){s.hour-=24;newDay()}
   if(e.moving){const k=(1-.1*R.skillRank('daiSuc'))*(s.cls=='thethao'?.85:1)*(s.room.includes('cay')?.92:1);energy(-dt*(e.riding?.022:.055)*k)}
   else if(s.energy<maxE(s)*.25)energy(dt*.15); // đứng thở, không bao giờ kẹt ở 0
   if(s.job){s.job.left-=dt;if(s.job.left<-40)R.failJob()}
@@ -120,8 +120,8 @@ function newDay(){const s=R.s,r=s.rent;s.day++;if(s.law.pts>0)s.law.pts=Math.min
     else toast('Tới kỳ tiền phòng. Còn thiếu bà Hai '+R.vnd(r.debt)+'.','bad')}
   changed()}
 R.sleep=()=>{const s=R.s;if(!s)return{ok:false,text:''};const nap=s.hour>=5&&s.hour<17,m=maxE(s),low=s.rent.debt>=300;let text,event=null;
-  if(nap){s.hour+=3;energy(m*.45*(s.room.includes('quat')&&!low?1.5:1));text='Bạn chợp mắt ba tiếng.'}
-  else{const late=s.hour>=17;s.hour=6.5;if(late)newDay();const bonus=s.room.includes('nem')?12:0;
+  if(nap){s.hour+=3;s.full=Math.max(0,s.full-42);energy(m*.45*(s.room.includes('quat')&&!low?1.5:1));text='Bạn chợp mắt ba tiếng.'}
+  else{const late=s.hour>=17;s.hour=6.5;s.full=0;if(late)newDay();const bonus=s.room.includes('nem')?12:0;
     if(low)energy(Math.max(0,m*.7-s.energy));else{energy(m,bonus)}
     text=low?'Quạt bị cúp, nóng quá ngủ chập chờn.':'Sáng rồi. Mùi sườn nướng bay vô tận phòng.'}
   s.count.sleep++;sfx('sleep');progress('sleep');if(!nap)event=rollEvent('sleep');changed();return{ok:true,nap,text,energy:s.energy,event}};
@@ -154,11 +154,15 @@ R.equip=id=>{const s=R.s,c=by(D.clothes,id),b=by(D.bike,id);if(!s)return{ok:fals
   if(b&&b.kind=='son'&&s.bike.own.includes(id)){s.bike.paint=s.bike.paint==id?null:id;changed();return{ok:true,on:!!s.bike.paint,text:s.bike.paint?'Đã đổi màu xe.':'Trả xe về màu cũ.'}}
   if(!c||!s.own.includes(id))return{ok:false,on:false,text:'Bạn chưa có món này.'};
   const off=s.eq[c.slot]==id&&c.slot!='ao';s.eq[c.slot]=off?null:id;clampE();changed();return{ok:true,on:!off,text:(off?'Đã cởi ':'Đã mặc ')+c.name+'.'}};
+/* độ no 0..100: hai dĩa cơm liền là căng bụng, khoảng 3 tiếng mới ăn tiếp một dĩa được, nước thì vẫn uống được */
+R.stuffed=()=>!!R.s&&R.s.full>=90;
+R.belly=()=>{const f=R.s?R.s.full:0;return f>=90?'No căng bụng':f>=50?'No vừa':f>=20?'Lưng lửng':'Đang đói'};
 R.eat=id=>{const s=R.s,f=by(D.food,id);if(!s||!f)return{ok:false,text:'Không có món này.',energy:0};
+  if(!f.drink&&s.full+f.fill>112){const text=R.stuffed()?'No căng bụng rồi, nuốt hết nổi. Nghỉ chừng '+Math.ceil((s.full+f.fill-112)/14)+' tiếng nữa ăn tiếp.':'Bụng còn no, ăn '+f.name.toLowerCase()+' không hết đâu. Chờ chừng '+Math.ceil((s.full+f.fill-112)/14)+' tiếng nữa.';toast(text,'info');return{ok:false,text,energy:s.energy}}
   if(s.energy>=maxE(s)&&!f.buff){const text='No rồi, để dành lát ăn.';toast(text);return{ok:false,text,energy:s.energy}}
   if(s.bag[id]>0){if(!--s.bag[id])delete s.bag[id]}
   else{const p=R.discount('food',f);if(!canPay(p)){const text='Còn thiếu '+R.vnd(p-s.money)+' nữa.';toast(text,'bad');return{ok:false,text,energy:s.energy}}money(-p)}
-  energy(f.energy);if(f.buff)s.buff=absH(s)+f.buff;sfx('eat');const text=f.name+': +'+f.energy+' năng lượng.';toast(text,'good');changed();return{ok:true,text,energy:s.energy}};
+  s.full=Math.min(100,s.full+f.fill);energy(f.energy);if(f.buff)s.buff=absH(s)+f.buff;sfx('eat');const text=f.name+': +'+f.energy+' năng lượng.'+(!f.drink&&R.stuffed()?' No căng bụng, đi hơi ì.':'');toast(text,'good');changed();return{ok:true,text,energy:s.energy}};
 R.spend=k=>{const s=R.s;if(!s||!STATS.includes(k))return{ok:false,text:''};if(s.points<1)return{ok:false,text:'Chưa có điểm chỉ số.'};if(s.stats[k]>=10)return{ok:false,text:D.stats[k].name+' đã tối đa.'};
   s.points--;s.stats[k]++;if(k=='theLuc')energy(8);changed();return{ok:true,text:D.stats[k].name+' tăng lên '+s.stats[k]+'.'}};
 
@@ -200,7 +204,7 @@ R.startJob=(doors,x,z,o={})=>{const s=R.s;if(!s||s.job||!Array.isArray(doors))re
   let t=pick(c),dist=0;for(let i=0;i<8;i++){const q=i?pick(c):t,l=Math.max(q.d,+(o.dist&&o.dist(q.x,q.z))||0);if(!i||l<dist){t=q;dist=l}if(dist<=240)break}/* né chỗ phải chạy vòng quá xa */
   const gap=from=='anhPhat';let pay=11+dist*.17,k=1+titleOf(s).pay;
   if(s.cls=='taixe')k+=.1;if(s.bike.own.includes('thung'))k+=.1;if(o.rain)k+=.25+R.skillRank('tayLaiMua')*.08;if(o.rush)k+=.15;if(gap)k+=.3;if(s.flags.ketDoiXe)k+=.1;if(s.aff[from]>=50)k+=.05;
-  const time=Math.round((dist/6.5+24)*(1+statOf(s,'lanhLoi')*.025+R.skillRank('duongTat')*.1)*(gap?.8:1)*(o.rain?1.1:1));
+  const time=Math.max(60,Math.round((dist/4+50)*(1+statOf(s,'lanhLoi')*.025+R.skillRank('duongTat')*.1)*(gap?.85:1)*(o.rain?1.15:1)));
   s.job={to:{x:t.x,z:t.z},time,left:time,pay:Math.round(pay*k),food:pick(GOODS[from]),src:from};changed();return s.job};
 R.finishJob=()=>{const s=R.s,j=s&&s.job;if(!j)return null;const late=j.left<0,tired=s.energy<=0;s.job=null;let pay=j.pay*(late?.5:1)*(tired?.75:1),tip=0;
   if(!late&&j.left/j.time>.35)tip=Math.round(j.pay*(.08+.06*R.skillRank('khachQuen'))+R.rand()*3);
