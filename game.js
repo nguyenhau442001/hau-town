@@ -154,7 +154,7 @@ function startRun(){if(job())return UI.toast('Giao xong đơn đang cầm rồi 
 function stepRun(dt){const r=run,q=W.lap[r.i%8];r.left-=dt;if(Math.hypot(q.x-P.x,q.z-P.z)<2.1){r.i++;UI.sfx('pick');if(r.i>=9){run=null;RPG.finishRun(true);emote('jump');return}}if(r.left<=0){run=null;RPG.finishRun(false)}}
 
 /* ---------- khung hình ---------- */
-const look=new THREE.Vector3(P.x,1.2,P.z);let dist=13,bump=0,hudT=0,camAt=null;
+const look=new THREE.Vector3(P.x,1.2,P.z);let dist=13,bump=0,gait=0,hudT=0,camAt=null;
 const turn=(a,b,k)=>a+(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*k;
 function size(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=cam.aspect<.8?46:38;cam.updateProjectionMatrix()}
 // lái xe: tiến là chạy thẳng theo đầu xe, trái phải là bẻ lái, kéo ngược là thắng rồi lùi. Có đích thì tự hướng về đích
@@ -195,14 +195,14 @@ let aimAt=null,route=[],routeT=0,routeK='';
 function guide(g,dt){const k=g.x+','+g.z+P.riding;if((routeT-=dt)<0||k!=routeK){routeT=1;routeK=k;route=plan(g)}
   if(!route.length)return[g.x,g.z];let b=0,m=1e9;route.forEach((q,i)=>{const l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<m){m=l;b=i}});let o=null;for(let i=b;i<=route.length;i++){const q=route[i]||[g.x,g.z],l=Math.hypot(q[0]-P.x,q[1]-P.z);if(l<2.5&&i<route.length)continue;if(o&&(l>13||!clear(P.x,P.z,q[0],q[1])))break;o=q;if(l>13)break}return o||[g.x,g.z]}
 function frame(dt){t+=dt;
-  const sp=move(dt),mvg=sp>.5;
+  const sp=move(dt),mvg=sp>.5;gait=mvg?gait+dt*(.6+sp*.1):0; // nhịp chân cộng dồn: đổi tốc độ không làm chân nhảy cóc
   if(playing&&!UI.busy()){if(kick)stepKick(dt);if(run)stepRun(dt)}
   if(playing){patrol(dt,sp);honk(dt,sp);rainNext-=dt;if(rainNext<0&&!rainT){rainT=55+Math.random()*45;UI.toast('Mưa rồi! Đường trơn, chạy chậm thôi.','info')}if(rainT){rainT=Math.max(0,rainT-dt);if(!rainT)rainNext=170+Math.random()*200}
     if(!UI.busy()){RPG.tick(dt,{moving:mvg,riding:P.riding,rain:rain>.4});const j=job();if(j&&Math.hypot(j.to.x-P.x,j.to.z-P.z)<(big()?5:2.2)){const r=RPG.finishJob();emote('jump');later(r&&r.event)}}
     if(RPG.s)RPG.s.pos={x:P.x,z:P.z,m:2,cv:zone()}}
   rain+=((rainT>0?1:0)-rain)*Math.min(1,dt*.6);
   me.position.set(P.x,0,P.z);me.rotation.y=P.ry;
-  if(body){const a=P.riding?'ride':P.act!='idle'?P.act:mvg?'walk':'idle';animate(body,P.act=='jump'?.62-P.actT>0?(.62-P.actT)*.66:0:mvg&&!P.riding?t*(.6+sp*.1):t,1-Math.exp(-dt*14),a);body.position.y=P.riding?.12:0;body.visible=!big();
+  if(body){const a=P.riding?'ride':P.act!='idle'?P.act:mvg?'walk':'idle';animate(body,P.act=='jump'?.62-P.actT>0?(.62-P.actT)*.66:0:mvg&&!P.riding?gait:t,1-Math.exp(-dt*14),a);body.position.y=P.riding?.12:0;body.visible=!big();
     me.rotation.z=P.riding&&!still?Math.max(-.3,Math.min(.3,(big()?.25:-1)*P.w*.15*Math.min(1,sp/7))):0}
   for(const f of folk){const l=Math.hypot(f.x-P.x,f.z-P.z);f.g.visible=l<48;if(l>7)f.face=undefined;f.g.rotation.y=turn(f.g.rotation.y,f.face??f.r,1-Math.exp(-dt*6));if(!still)f.g.scale.y=f.g.scale.x*(1+.012*Math.sin(t*2.2+f.x))}
   for(const c of crowd){const wait=c.near<1.1;if(!wait)c.d+=c.s*dt;const u=c.d%(2*c.l),back=u>c.l,v=back?2*c.l-u:u;let k=c.k;while(k<c.p.length-2&&v>c.c[k+1])k++;while(k>0&&v<c.c[k])k--;c.k=k;
