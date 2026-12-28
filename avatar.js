@@ -197,6 +197,7 @@ function pose(a,t,n){const s=Math.sin,q=t+n*.6,p={y:0,sq:1+.012*s(q*2.2),arL:0,a
   if(a=='jump'){const u=(q*1.5)%1,h=u<.62?Math.sin(u/.62*Math.PI):0;p.y=.45*h;p.sq=u<.62?1+.05*h:1-.1*Math.sin((u-.62)/.38*Math.PI);p.azL=p.azR=1.3+1*h;p.exL=p.exR=0;p.lL=-.35*h;p.lR=.35*h;p.hx=-.1*h;p.hy=0}
   if(a=='walk'){const w=q*10;p.lL=.7*s(w);p.lR=-.7*s(w);p.arL=-.75*s(w);p.arR=.75*s(w);p.exL=p.exR=-.6;p.y=.04*Math.abs(Math.cos(w));p.tz=.04*s(w);p.hz=-.04*s(w);p.hy=0}
   if(a=='ride'){p.lL=p.lR=-1.05;p.arL=p.arR=-1.05;p.azL=p.azR=.12;p.exL=p.exR=-.25;p.hy=0;p.hx=-.03;p.y=.02*s(q*9)}
+  if(a=='kick'){p.lR=-1.25;p.azL=1.1;p.azR=.9;p.tz=.08;p.hx=.2;p.hy=0}
   if(a=='fish'){p.arL=p.arR=-.8;p.azL=p.azR=.02;p.exL=p.exR=-.45;p.hx=.12;p.hy=0}
   if(a=='dance'){const w=q*7;p.y=.08*Math.abs(s(w));p.azL=1.2+.7*s(w);p.azR=1.2-.7*s(w);p.ezL=.5;p.ezR=.5;p.exL=p.exR=0;p.tz=.14*s(w);p.hz=-.16*s(w);p.lL=.25*s(w);p.lR=-.25*s(w)}
   return p}
