@@ -46,8 +46,10 @@ for(let i=0;i<Math.min(N,W.litter.length-1);i++)junk.push(litter());
 /* ---------- va chạm ---------- */
 const hit=(x,z,r=.4)=>W.blocked(x,z,r)||folk.some(f=>Math.abs(f.x-x)<1.2&&Math.hypot(f.x-x,f.z-z)<r+.32);
 // đang chạy xe thì đầu xe (hoặc đuôi khi lùi) cũng không được chui vô tường
-function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1,f=Math.sign(dx*Math.sin(P.ry)+dz*Math.cos(P.ry))||1,C=big(),L=C?1.3:.62,r=C?.8:.3,ex=P.riding?Math.sin(P.ry)*L*f:0,ez=P.riding?Math.cos(P.ry)*L*f:0,tip=P.riding&&!W.blocked(P.x+ex,P.z+ez,r),mid=C&&!hit(P.x,P.z,.8)?.8:.4,no=(x,z)=>hit(x,z,mid)||tip&&W.blocked(x+ex,z+ez,r);let moved=0;
-  for(let i=0;i<n;i++){const x=P.x+dx/n,z=P.z+dz/n;if(!no(x,z)){P.x=x;P.z=z;moved++}else if(!no(x,P.z)){P.x=x;moved+=.5}else if(!no(P.x,z)){P.z=z;moved+=.5}}return moved/n}
+function step(dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.3)||1,f=Math.sign(dx*Math.sin(P.ry)+dz*Math.cos(P.ry))||1,C=big(),L=C?1.3:.62,r=C?.8:.3,ex=P.riding?Math.sin(P.ry)*L*f:0,ez=P.riding?Math.cos(P.ry)*L*f:0,tip=P.riding&&[r,C?.6:.12].find(q=>!W.blocked(P.x+ex,P.z+ez,q)),mid=C&&!hit(P.x,P.z,.8)?.8:.4,no=(x,z)=>hit(x,z,mid)||tip&&W.blocked(x+ex,z+ez,tip);let moved=0;
+  for(let i=0;i<n;i++){const x=P.x+dx/n,z=P.z+dz/n;if(!no(x,z)){P.x=x;P.z=z;moved++}else if(Math.abs(dx)>Math.abs(dz)*.08&&!no(x,P.z)){P.x=x;moved+=.5}else if(Math.abs(dz)>Math.abs(dx)*.08&&!no(P.x,z)){P.z=z;moved+=.5}
+    else for(const a of W.blocked(x,z,mid)?[.6,-.6,1.15,-1.15]:[.6,-.6,1.15,-1.15,1.5,-1.5]){const c=Math.cos(a),s=Math.sin(a),e=Math.max(c,.4)/n,X=P.x+(dx*c+dz*s)*e,Z=P.z+(dz*c-dx*s)*e;if(!no(X,Z)){P.x=X;P.z=Z;moved+=.5;break}}} // chạm xéo thì trượt qua, đâm thẳng mặt người thì lách
+  return moved/n}
 // xe cộ, người qua đường là vật cứng: đẩy người chơi ra, trả về độ mạnh cú đụng
 function crash(){let hard=0;const sn=Math.sin(P.ry),cs=Math.cos(P.ry),C=big(),R0=C?.84:.36,pts=C?[1.3,0,-1.3]:P.riding?[.58,0,-.58]:[0];
   const push=(nx,nz,d,ox,oz)=>{const x=P.x+nx*d,z=P.z+nz*d;if(!hit(x,z)){P.x=x;P.z=z}else if(!hit(x,P.z))P.x=x;else if(!hit(P.x,z))P.z=z;const into=-((P.vx-ox)*nx+(P.vz-oz)*nz),own=-(P.vx*nx+P.vz*nz);hard=Math.max(hard,into);if(own>0){const k=Math.min(1,own/(Math.hypot(P.vx,P.vz)||1));if(P.riding){const q=1-k*1.15;P.vx*=q;P.vz*=q}else{P.vx+=nx*own;P.vz+=nz*own}}};
@@ -57,7 +59,7 @@ function crash(){let hard=0;const sn=Math.sin(P.ry),cs=Math.cos(P.ry),C=big(),R0
       push(ea*tx+eb*tz,ea*tz-eb*tx,d+.01,v.tx*v.v,v.tz*v.v);if(a>-.2)v.v=0;else v.v*=.6}}
   for(const c of crowd){if(!(c.near<2))continue;const p=c.g.position;for(const o of pts){const dx=P.x+sn*o-p.x,dz=P.z+cs*o-p.z,l=Math.hypot(dx,dz)||.01,d=R0+.28-l;if(d>0)push(dx/l,dz/l,d+.01,0,0)}}
   // xoay tại chỗ mà đầu hay đuôi xe chạm tường thì nhích xe ra
-  const tl=C?1.35:.6,tr=C?.6:.12;if(P.riding)for(const q of[1,-1])for(let i=0;i<4&&W.blocked(P.x+sn*tl*q,P.z+cs*tl*q,tr);i++){const x=P.x-sn*.06*q,z=P.z-cs*.06*q;if(hit(x,z))break;P.x=x;P.z=z}
+  const tl=C?1.3:.62,tr=C?.6:.12;if(P.riding)for(const q of[1,-1])for(let i=0;i<4&&W.blocked(P.x+sn*tl*q,P.z+cs*tl*q,tr);i++){const x=P.x-sn*.06*q,z=P.z-cs*.06*q;if(hit(x,z))break;P.x=x;P.z=z}
   return hard}
 function free(){if(!hit(P.x,P.z))return;for(let r=.4;r<12;r+=.4)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hit(x,z)){P.x=x;P.z=z;return}}P.x=S.start.x;P.z=S.start.z}
 
